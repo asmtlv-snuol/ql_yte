@@ -40,13 +40,11 @@
   </script>
 
   <style>
-    /* Custom scrollbar for clean tables */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Print styling for PDF export */
     @media print {
       body * { visibility: hidden; }
       #printable-area, #printable-area * { visibility: visible; }
@@ -63,21 +61,14 @@
       th, td { border: 1px solid #cbd5e1 !important; padding: 6px !important; }
     }
 
-    .lang-btn {
-      transition: all 0.25s ease;
-    }
+    .lang-btn { transition: all 0.25s ease; }
     .lang-btn.active {
       opacity: 1;
       transform: scale(1.06);
       box-shadow: 0 0 0 2px #00692B, 0 4px 10px rgba(0, 105, 43, 0.2);
     }
-    .lang-btn.inactive {
-      opacity: 0.4;
-      filter: grayscale(35%);
-    }
-    .lang-btn:hover {
-      opacity: 0.9;
-    }
+    .lang-btn.inactive { opacity: 0.4; filter: grayscale(35%); }
+    .lang-btn:hover { opacity: 0.9; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
@@ -131,7 +122,6 @@
   <!-- HEADER -->
   <header class="bg-white border-b-4 border-thaco shadow-sm sticky top-0 z-40 no-print">
     <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <!-- Brand & Title -->
       <div class="flex items-center gap-4">
         <div class="flex flex-col leading-tight">
           <span class="font-cambria font-bold text-2xl sm:text-3xl tracking-wide" style="color: rgb(0, 105, 43);">
@@ -152,9 +142,7 @@
         </div>
       </div>
 
-      <!-- Right Controls: Language + Role Switcher -->
       <div class="flex flex-wrap items-center gap-3 justify-between lg:justify-end">
-        <!-- Language Switcher (VN / KH Flags) -->
         <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
           <button id="btn-lang-vi" onclick="setLanguage('vi')" class="lang-btn active flex items-center justify-center p-1 rounded-lg bg-white cursor-pointer" title="Tiếng Việt" aria-label="Tiếng Việt">
             <img src="https://flagcdn.com/w40/vn.png" alt="Cờ Việt Nam" class="w-8 h-5 object-cover rounded-sm shadow-xs" />
@@ -164,7 +152,6 @@
           </button>
         </div>
 
-        <!-- Account / Role Switcher -->
         <div class="flex items-center gap-2 bg-thaco-light/60 border border-thaco-border rounded-xl px-3 py-1.5">
           <i class="fa-solid fa-user-shield text-thaco text-sm"></i>
           <span id="current-user-label" class="text-xs sm:text-sm font-semibold text-thaco-dark"></span>
@@ -180,19 +167,15 @@
       </div>
     </div>
 
-    <!-- MAIN NAVIGATION TABS -->
     <nav class="bg-thaco text-white">
       <div class="max-w-[1440px] mx-auto px-2 sm:px-4">
-        <div id="main-tabs" class="flex items-center gap-1 overflow-x-auto py-1.5 no-scrollbar">
-          <!-- Populated by JS -->
-        </div>
+        <div id="main-tabs" class="flex items-center gap-1 overflow-x-auto py-1.5"></div>
       </div>
     </nav>
   </header>
 
   <!-- MAIN CONTENT AREA -->
   <main id="printable-area" class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-5">
-    <!-- Dynamic Tab Content injected here -->
     <div id="app-content"></div>
   </main>
 
@@ -202,11 +185,9 @@
     <span data-i18n="footerText">Phòng Y tế Khu liên hợp nông nghiệp Snuol, Campuchia. Dữ liệu lưu trữ cục bộ (LocalStorage).</span>
   </footer>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: PHÂN QUYỀN TÀI KHOẢN (ADMIN ONLY)                              -->
-  <!-- ===================================================================== -->
+  <!-- MODAL: PHÂN QUYỀN TÀI KHOẢN (ADMIN ONLY) -->
   <div id="modal-permissions" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200">
       <div class="bg-thaco text-white px-5 py-3.5 flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
           <i class="fa-solid fa-user-lock"></i>
@@ -221,7 +202,6 @@
           Quản lý (Admin) có toàn quyền. Người dùng (User) chỉ được thêm, sửa, xóa tại các mục được tích chọn bên dưới; các mục không chọn sẽ ở chế độ Chỉ xem (Read-only).
         </p>
 
-        <!-- Form thêm người dùng mới (Gộp chung trong Phân quyền) -->
         <form id="add-user-form" onsubmit="handleAddUser(event)" class="mb-4 p-3.5 bg-thaco-light/40 border border-thaco-border rounded-xl grid grid-cols-1 sm:grid-cols-12 items-end gap-2.5 text-xs">
           <div class="sm:col-span-3">
             <label class="block font-semibold text-slate-700 mb-1">ID đăng nhập *</label>
@@ -267,9 +247,7 @@
                 <th class="px-2 py-2.5 text-center">Xóa</th>
               </tr>
             </thead>
-            <tbody id="permission-table-body" class="divide-y divide-slate-200">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="permission-table-body" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -280,9 +258,40 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: THÊM / SỬA CA KHÁM CHỮA BỆNH                                   -->
-  <!-- ===================================================================== -->
+  <!-- MODAL: ĐỔI MẬT KHẨU TÀI KHOẢN -->
+  <div id="modal-change-password" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
+      <div class="bg-thaco text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i class="fa-solid fa-key"></i>
+          <span>Đổi mật khẩu</span>
+        </h3>
+        <button onclick="closeChangePasswordModal()" class="text-white/80 hover:text-white text-lg cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleChangePassword(event)" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="chg-pwd-user-id" />
+        <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700">
+          Tài khoản: <strong id="chg-pwd-user-label" class="text-thaco"></strong>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Mật khẩu mới *</label>
+          <input type="password" id="chg-pwd-new" required minlength="4" placeholder="Nhập mật khẩu mới" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới *</label>
+          <input type="password" id="chg-pwd-confirm" required minlength="4" placeholder="Nhập lại mật khẩu mới" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 cursor-pointer">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-thaco text-white font-semibold hover:bg-thaco-dark cursor-pointer">Lưu mật khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA CA KHÁM CHỮA BỆNH -->
   <div id="modal-case" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-5 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
       <div class="bg-thaco text-white px-5 py-3.5 flex items-center justify-between shrink-0">
@@ -299,7 +308,6 @@
         <input type="hidden" id="case-edit-id" />
         <input type="hidden" id="case-unit-code" />
 
-        <!-- CỤM 1: THÔNG TIN TIẾP NHẬN -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
           <h4 class="text-sm font-bold text-thaco mb-3 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-thaco text-white inline-flex items-center justify-center text-xs">1</span>
@@ -365,7 +373,6 @@
           </div>
         </div>
 
-        <!-- CỤM 2: KÊ ĐƠN THUỐC (LIÊN KẾT KHO PHỤ ĐƠN VỊ) -->
         <div class="bg-thaco-light/30 border border-thaco-border rounded-xl p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h4 class="text-sm font-bold text-thaco flex items-center gap-2">
@@ -391,9 +398,7 @@
                   <th class="px-2 py-2 w-10 text-center" data-i18n="thRxDel">Xóa</th>
                 </tr>
               </thead>
-              <tbody id="prescription-rows" class="divide-y divide-slate-200">
-                <!-- Populated dynamically -->
-              </tbody>
+              <tbody id="prescription-rows" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
           <p class="text-[11px] text-slate-500 mt-2">
@@ -402,7 +407,6 @@
           </p>
         </div>
 
-        <!-- CỤM 3: NGƯỜI KHÁM CHỮA BỆNH -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
           <h4 class="text-sm font-bold text-thaco mb-3 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-thaco text-white inline-flex items-center justify-center text-xs">3</span>
@@ -425,9 +429,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: THÊM / SỬA DANH MỤC THUỐC                                       -->
-  <!-- ===================================================================== -->
+  <!-- MODAL: THÊM / SỬA DANH MỤC THUỐC -->
   <div id="modal-med" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
       <div class="bg-thaco text-white px-5 py-3.5 flex items-center justify-between">
@@ -451,50 +453,55 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Hoạt chất</label>
-          <input type="text" id="med-ingredient" placeholder="Paracetamol" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
+          <input type="text" id="med-active" placeholder="Paracetamol" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Đơn vị tính *</label>
-          <input type="text" id="med-unit" required placeholder="Viên / Gói / Chai / Cuộn" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
+          <input type="text" id="med-unit" required placeholder="Viên / Lọ / Cuộn..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Hàm lượng</label>
           <input type="text" id="med-strength" placeholder="500mg" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Hạn sử dụng *</label>
+          <label class="block font-semibold text-slate-700 mb-1">Hạn sử dụng (YYYY-MM-DD) *</label>
           <input type="date" id="med-expiry" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Ngưỡng cảnh báo tồn ít *</label>
+          <input type="number" id="med-minstock" required min="1" value="50" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
         </div>
         <div class="sm:col-span-2">
           <label class="block font-semibold text-slate-700 mb-1">Tác dụng / Công dụng</label>
-          <input type="text" id="med-effect" placeholder="Hạ sốt, giảm đau nhẹ đến vừa" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Ngưỡng cảnh báo tồn kho ít *</label>
-          <input type="number" id="med-min-stock" min="0" required value="20" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
+          <input type="text" id="med-effect" placeholder="Hạ sốt, giảm đau..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
         </div>
         <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-slate-200 mt-1">
-          <button type="button" onclick="closeMedModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 cursor-pointer">Hủy</button>
+          <button type="button" onclick="closeMedModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 cursor-pointer" data-i18n="btnCancel">Hủy</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-thaco text-white font-semibold hover:bg-thaco-dark cursor-pointer">Lưu danh mục</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
-  <!-- ===================================================================== -->
-  <script>
-    const STORAGE_KEY = 'THACO_AGRI_SNUOL_MED_V1';
-    const UNITS = ['VP5', 'BP1', 'BP2', 'BP3', 'ERC'];
-    const ACTIVITIES = [
-      'Khám chữa bệnh ban đầu',
-      'Cấp cứu',
-      'Sơ cứu',
-      'Xuất vật tư y tế'
-    ];
+  <!-- MODAL: XÁC NHẬN XÓA -->
+  <div id="modal-confirm" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 text-center border border-slate-200">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h4 class="font-bold text-base text-slate-800 mb-1" id="confirm-title">Xác nhận xóa</h4>
+      <p class="text-xs text-slate-500 mb-5" id="confirm-message">Bạn có chắc chắn muốn xóa mục này không?</p>
+      <div class="flex justify-center gap-2">
+        <button onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 cursor-pointer">Hủy</button>
+        <button onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700 cursor-pointer">Xác nhận</button>
+      </div>
+    </div>
+  </div>
 
-    // Translations dictionary (Vietnamese & Khmer)
+  <script>
+    const UNITS = ['VP5', 'BP1', 'BP2', 'BP3', 'ERC'];
+    const STORAGE_KEY = 'THACO_SNUOL_MED_V1';
+
     const I18N = {
       vi: {
         brandSub: 'Khu liên hợp nông nghiệp Snuol',
@@ -507,38 +514,49 @@
         loginContactNote: 'Liên hệ với Bộ phận nghiệp vụ An sinh để cấp tài khoản',
         btnPermissions: 'Phân quyền',
         footerText: 'Phòng Y tế Khu liên hợp nông nghiệp Snuol, Campuchia. Dữ liệu lưu trữ cục bộ (LocalStorage).',
-        tabDashboard: 'Thống kê chung',
-        tabLogPrefix: 'Sổ khám chữa bệnh',
-        tabWarehouse: 'Kho thuốc & vật tư y tế',
-        kpiTotal: 'Tổng số ca khám chữa bệnh',
+        tab_dashboard: 'Thống kê chung',
+        tab_VP5: 'Sổ khám chữa bệnh VP5',
+        tab_BP1: 'Sổ khám chữa bệnh BP1',
+        tab_BP2: 'Sổ khám chữa bệnh BP2',
+        tab_BP3: 'Sổ khám chữa bệnh BP3',
+        tab_ERC: 'Sổ khám chữa bệnh ERC',
+        tab_warehouse: 'Kho thuốc & vật tư y tế',
+        kpiTotalCases: 'Tổng số ca khám chữa bệnh',
         kpiEmergency: 'Tổng số ca cấp cứu',
         kpiFirstAid: 'Tổng số ca sơ cứu',
         kpiSupply: 'Tổng số lượt xuất vật tư y tế',
-        filterFrom: 'Từ ngày',
-        filterTo: 'Đến ngày',
-        filterUnit: 'Đơn vị',
-        allUnits: 'Tất cả đơn vị',
-        btnExcel: 'Tải xuống Excel (.xlsx)',
-        btnPDF: 'Tải xuống PDF',
+        filterAllUnits: 'Tất cả đơn vị',
+        filterDay: 'Theo ngày',
+        filterMonth: 'Theo tháng',
+        filterYear: 'Theo năm',
+        btnExportExcel: 'Xuất Excel (.xlsx)',
+        btnExportPdf: 'Xuất PDF / In',
         btnAddCase: 'Thêm ca khám mới',
-        btnClose: 'Đóng',
-        btnCancel: 'Hủy',
-        btnSavePerm: 'Lưu phân quyền',
-        btnSaveCase: 'Lưu ca khám & Xuất kho',
-        btnAddMedRow: 'Thêm dòng thuốc',
+        readOnlyBadge: 'Chế độ Chỉ xem (Bạn không có quyền sửa mục này)',
+        recentCasesTitle: 'Danh sách tổng hợp các ca bệnh theo thứ tự thời gian',
+        chartUnitTitle: 'Thống kê số ca theo từng đơn vị',
+        chartActivityTitle: 'Phân bổ theo hoạt động y tế',
         permModalTitle: 'Cài đặt phân quyền người dùng',
         permModalDesc: 'Quản lý (Admin) có toàn quyền. Người dùng (User) chỉ được thêm, sửa, xóa tại các mục được tích chọn bên dưới; các mục không chọn sẽ ở chế độ Chỉ xem (Read-only).',
         lblNewUserName: 'Tên người dùng / Tài khoản *',
         lblNewUserRole: 'Vai trò',
         btnAddUser: 'Thêm người dùng',
+        btnClose: 'Đóng',
+        btnSavePerm: 'Lưu phân quyền',
         cluster1Title: 'Thông tin tiếp nhận ca bệnh',
         cluster2Title: 'Kê đơn thuốc & Vật tư y tế (Liên kết Kho phụ)',
         cluster3Title: 'Người khám chữa bệnh',
         lblTime: 'Thời gian tiếp nhận (hh:mm dd/mm/yyyy) *',
         lblPlace: 'Nơi tiếp nhận ca bệnh *',
         lblActivity: 'Hoạt động y tế *',
+        act_kcb: 'Khám chữa bệnh ban đầu',
+        act_cc: 'Cấp cứu',
+        act_sc: 'Sơ cứu',
+        act_vt: 'Xuất vật tư y tế',
         lblFullName: 'Họ và tên *',
         lblGender: 'Giới tính',
+        genderMale: 'Nam',
+        genderFemale: 'Nữ',
         lblBirthYear: 'Năm sinh',
         lblPosition: 'Chức danh',
         lblDept: 'Đơn vị / Đội',
@@ -546,107 +564,7 @@
         lblDiagnosis: 'Chẩn đoán',
         lblIndication: 'Chỉ định',
         lblNote: 'Ghi chú',
-        lblDoctor: 'Bác sĩ / Y tá phụ trách *',
-        readOnlyBadge: 'Chỉ xem (Không có quyền chỉnh sửa)',
-        whOverview: 'Tổng quan kho',
-        whCatalog: 'Danh mục thuốc & vật tư',
-        whImportTransfer: 'Nhập Kho tổng & Điều chuyển',
-        whMainReport: 'Xuất nhập tồn Kho tổng',
-        whSubReport: 'Xuất nhập tồn Kho phụ',
-        whAlerts: 'Cảnh báo hết hạn & Tồn ít',
-        summaryListTitle: 'Danh sách tổng hợp ca bệnh theo thời gian',
-        // Accounts
-        acc_admin: 'Quản lý Y tế (Admin)',
-        acc_user_vp5: 'Y tá VP5 & BP1 (User)',
-        acc_user_kho: 'Thủ kho thuốc (User)',
-        // Activities
-        act_kcb: 'Khám chữa bệnh ban đầu',
-        act_cc: 'Cấp cứu',
-        act_sc: 'Sơ cứu',
-        act_vt: 'Xuất vật tư y tế',
-        // Dashboard & Charts
-        chartUnitTitle: 'Thống kê số ca theo từng đơn vị',
-        chartActivityTitle: 'Phân bổ theo hoạt động y tế',
-        chartCasesLabel: 'Số ca',
-        badgeCases: 'ca',
-        noMatchingData: 'Không có dữ liệu phù hợp với bộ lọc.',
-        thTime: 'Thời gian',
-        thUnit: 'Đơn vị',
-        thActivity: 'Hoạt động y tế',
-        thActivityShort: 'Hoạt động',
-        thFullName: 'Họ và tên',
-        thNameNsGt: 'Họ tên (NS/GT)',
-        thPosition: 'Chức danh',
-        thDiagnosis: 'Chẩn đoán',
-        thSymptomsDiag: 'Triệu chứng / Chẩn đoán',
-        thPrescribed: 'Đơn thuốc đã kê',
-        thDoctor: 'Người khám',
-        thActions: 'Thao tác',
-        // Unit Logbook
-        unitLinkPrefix: 'Liên kết trực tiếp với',
-        unitLinkSub: 'Kho phụ',
-        unitLinkSuffix: 'để kiểm tra tồn kho và tự động trừ khi kê đơn.',
-        searchPlaceholder: 'Tìm tên bệnh nhân, chẩn đoán, bác sĩ...',
-        allActivities: 'Tất cả hoạt động',
-        noCasesInUnit: 'Chưa có ca khám nào tại',
-        // Warehouse
-        whKpiTotalCat: 'Tổng danh mục thuốc/VT',
-        whKpiMainStock: 'Tổng tồn Kho tổng Snuol',
-        whKpiRedAlert: 'Cảnh báo Đỏ (Hết hạn / Hết)',
-        whKpiYellowAlert: 'Cảnh báo Vàng (Sắp hết hạn / Ít)',
-        whStockByUnitTitle: 'Tồn kho tổng hợp theo đơn vị (Kho tổng & 5 Kho phụ)',
-        whMainName: 'KHO TỔNG',
-        whSubPrefix: 'KHO',
-        whStockUnitLabel: 'đơn vị tồn',
-        whCatTitle: 'Danh mục khai báo thuốc & vật tư y tế',
-        whBtnAddMed: 'Thêm thuốc mới',
-        thMedCode: 'Mã thuốc',
-        thMedName: 'Tên thuốc',
-        thIngredient: 'Hoạt chất',
-        thMedUnit: 'ĐVT',
-        thMedUnitFull: 'Đơn vị tính',
-        thStrength: 'Hàm lượng',
-        thEffect: 'Tác dụng',
-        thExpiry: 'Hạn sử dụng',
-        thMinStock: 'Ngưỡng tồn ít',
-        thMinThreshold: 'Ngưỡng tối thiểu',
-        thWarehouse: 'Kho',
-        thOpening: 'Tồn đầu kỳ',
-        thTotalIn: 'Tổng nhập',
-        thTotalOut: 'Tổng xuất',
-        thClosing: 'Tồn cuối kỳ',
-        thAlertStatus: 'Trạng thái cảnh báo',
-        whMainStockLabel: 'Tồn Kho tổng',
-        whImpTitle: 'Nhập Kho tổng khu liên hợp',
-        whBtnTemplate: 'Tải file mẫu Excel',
-        lblChooseMed: 'Chọn thuốc / vật tư *',
-        lblImpQty: 'Số lượng nhập *',
-        lblImpDate: 'Ngày nhập *',
-        lblImpNote: 'Ghi chú / Số hóa đơn',
-        phImpNote: 'Nhập lô hàng tháng 12',
-        btnConfirmImp: 'Xác nhận nhập Kho tổng',
-        whTrTitle: 'Điều chuyển từ Kho tổng đến Kho phụ',
-        lblSubWhRec: 'Kho phụ nhận *',
-        lblTrQty: 'Số lượng điều chuyển *',
-        lblTrNote: 'Ghi chú điều chuyển',
-        phTrNote: 'Cấp phát định kỳ',
-        btnConfirmTr: 'Xác nhận điều chuyển',
-        whSubReportTitle: 'Xuất nhập tồn Kho phụ:',
-        whMainReportTitle: 'Xuất nhập tồn Kho tổng khu liên hợp',
-        whSubOptionPrefix: 'Kho phụ',
-        whSubLabelShort: 'Kho',
-        whMainLabelShort: 'Kho tổng',
-        btnExportExcelShort: 'Xuất Excel',
-        btnExportPdfShort: 'Xuất PDF',
-        whAlertsTitle: 'Danh sách cảnh báo hết hạn & tồn kho ít',
-        badgeAlerts: 'cảnh báo',
-        noAlerts: 'Tất cả kho đều an toàn, chưa có cảnh báo nào.',
-        stExpired: 'Đã hết hạn',
-        stOutOfStock: 'Đã hết hàng',
-        stExpiringSoon: 'Sắp hết hạn',
-        stLowStock: 'Tồn kho ít',
-        genderMale: 'Nam',
-        genderFemale: 'Nữ',
+        btnAddMedRow: 'Thêm dòng thuốc',
         thRxNo: 'STT',
         thRxMed: 'Mã thuốc / Tên thuốc (Kho phụ)',
         thRxStock: 'Tồn kho',
@@ -654,51 +572,127 @@
         thRxUsage: 'Cách dùng',
         thRxDose: 'Liều dùng',
         thRxDel: 'Xóa',
-        rxStockNote: 'Hệ thống tự động kiểm tra tồn kho thực tế tại Kho phụ của đơn vị. Không thể xuất vượt quá tồn kho hiện tại.'
+        rxStockNote: 'Hệ thống tự động kiểm tra tồn kho thực tế tại Kho phụ của đơn vị. Không thể xuất vượt quá tồn kho hiện tại.',
+        lblDoctor: 'Bác sĩ / Y tá phụ trách *',
+        btnCancel: 'Hủy',
+        btnSaveCase: 'Lưu ca khám & Xuất kho',
+        whSub_overview: 'Tổng quan kho',
+        whSub_catalog: 'Danh mục thuốc',
+        whSub_import_transfer: 'Nhập Kho tổng & Điều chuyển',
+        whSub_main_stock: 'Xuất nhập tồn Kho tổng',
+        whSub_sub_stock: 'Xuất nhập tồn Kho phụ',
+        whSub_alerts: 'Cảnh báo Hết hạn & Tồn ít',
+        thTime: 'Thời gian',
+        thUnit: 'Đơn vị',
+        thActivity: 'Hoạt động y tế',
+        thName: 'Họ và tên',
+        thPos: 'Chức danh',
+        thDiag: 'Chẩn đoán',
+        thDoctor: 'Người khám',
+        thNameBirth: 'Họ tên (NS/GT)',
+        thSympDiag: 'Triệu chứng / Chẩn đoán',
+        thRx: 'Đơn thuốc đã kê',
+        thActions: 'Thao tác',
+        thMedCode: 'Mã thuốc',
+        thMedName: 'Tên thuốc',
+        thMedUnit: 'ĐVT',
+        thActive: 'Hoạt chất',
+        thStrength: 'Hàm lượng',
+        thEffect: 'Tác dụng',
+        thExpiry: 'Hạn sử dụng',
+        thMinStock: 'Ngưỡng tồn ít',
+        whKpiCatalog: 'Tổng danh mục thuốc/VT',
+        whKpiMainStock: 'Tổng tồn Kho tổng Snuol',
+        whKpiRedAlert: 'Cảnh báo Đỏ (Hết hạn / Hết)',
+        whKpiYellowAlert: 'Cảnh báo Vàng (Sắp hết hạn / Ít)',
+        whOverviewTitle: 'Tồn kho tổng hợp theo đơn vị (Kho tổng & 5 Kho phụ)',
+        whMainName: 'KHO TỔNG',
+        whSubPrefix: 'KHO',
+        whUnitStock: 'đơn vị tồn',
+        whCatalogTitle: 'Danh mục khai báo thuốc & vật tư y tế',
+        btnAddMed: 'Thêm thuốc mới',
+        whImportTitle: 'Nhập Kho tổng khu liên hợp',
+        btnDownloadTpl: 'Tải file mẫu Excel',
+        whSelectMed: 'Chọn thuốc / vật tư *',
+        whImportQty: 'Số lượng nhập *',
+        whImportDate: 'Ngày nhập *',
+        whNoteInvoice: 'Ghi chú / Số hóa đơn',
+        btnConfirmImport: 'Xác nhận nhập Kho tổng',
+        whTransferTitle: 'Điều chuyển từ Kho tổng đến Kho phụ',
+        whTargetSub: 'Kho phụ nhận *',
+        whTransferQty: 'Số lượng điều chuyển *',
+        whNoteTransfer: 'Ghi chú điều chuyển',
+        btnConfirmTransfer: 'Xác nhận điều chuyển',
+        whMainTableTitle: 'Bảng Xuất - Nhập - Tồn Kho tổng khu liên hợp',
+        whSubTableTitle: 'Bảng Xuất - Nhập - Tồn Kho phụ',
+        whAlertsTitle: 'Danh sách cảnh báo hết hạn & tồn kho ít',
+        thOpenStock: 'Tồn đầu kỳ',
+        thTotalIn: 'Tổng nhập',
+        thTotalOut: 'Tổng xuất',
+        thCloseStock: 'Tồn cuối kỳ',
+        thWh: 'Kho',
+        thAlertStatus: 'Trạng thái cảnh báo',
+        noCases: 'Không có ca khám nào.',
+        unitBookDescPrefix: 'Liên kết trực tiếp với',
+        unitBookDescMid: 'Kho phụ',
+        unitBookDescSuffix: 'để kiểm tra tồn kho và tự động trừ khi kê đơn.',
+        casesSuffix: 'ca',
+        alertsSuffix: 'cảnh báo'
       },
       km: {
         brandSub: 'តំបន់កសិកម្មរួម ស្នួល',
         appTitle: 'ការងារវេជ្ជសាស្ត្រតំបន់កសិកម្មរួម ស្នួល',
         appSubtitle: 'ប្រព័ន្ធគ្រប់គ្រងការពិនិត្យព្យាបាល និងឃ្លាំងឱសថ',
         lblLoginId: 'លេខសម្គាល់ចូល (ID) *',
-        lblLoginPass: 'ពាក្យសម្ងាត់ *',
+        lblLoginPass: 'ពាក្យសម្ងាត់ (Password) *',
         btnLogin: 'ចូលប្រព័ន្ធ',
         btnLogout: 'ចាកចេញ',
-        loginContactNote: 'សូមទាក់ទងផ្នែកសុខុមាលភាពសង្គម ដើម្បីទទួលបានគណនី',
-        btnPermissions: 'កំណត់សិទ្ធិ',
-        footerText: 'បន្ទប់ពេទ្យតំបន់កសិកម្មរួម ស្នួល ប្រទេសកម្ពុជា។ ទិន្នន័យរក្សាទុកក្នុង LocalStorage។',
-        tabDashboard: 'ស្ថិតិទូទៅ',
-        tabLogPrefix: 'សៀវភៅពិនិត្យជំងឺ',
-        tabWarehouse: 'ឃ្លាំងឱសថ និងសម្ភារៈពេទ្យ',
-        kpiTotal: 'ចំនួនករណីពិនិត្យព្យាបាលសរុប',
-        kpiEmergency: 'ចំនួនករណីសង្គ្រោះបន្ទាន់សរុប',
-        kpiFirstAid: 'ចំនួនករណីសង្គ្រោះបឋមសរុប',
-        kpiSupply: 'ចំនួនដងបើកសម្ភារៈពេទ្យសរុប',
-        filterFrom: 'ចាប់ពីថ្ងៃ',
-        filterTo: 'ដល់ថ្ងៃ',
-        filterUnit: 'អង្គភាព',
-        allUnits: 'គ្រប់អង្គភាព',
-        btnExcel: 'ទាញយក Excel (.xlsx)',
-        btnPDF: 'ទាញយក PDF',
-        btnAddCase: 'បន្ថែមករណីពិនិត្យថ្មី',
-        btnClose: 'បិទ',
-        btnCancel: 'បោះបង់',
-        btnSavePerm: 'រក្សាទុកសិទ្ធិ',
-        btnSaveCase: 'រក្សាទុក និងបើកឱសថ',
-        btnAddMedRow: 'បន្ថែមឱសថ',
+        loginContactNote: 'សូមទាក់ទងផ្នែកកិច្ចការសុខុមាលភាព ដើម្បីទទួលបានគណនី',
+        btnPermissions: 'ការអនុញ្ញាត',
+        footerText: 'បន្ទប់ពេទ្យតំបន់កសិកម្មរួម ស្នួល កម្ពុជា។ ទិន្នន័យរក្សាទុកក្នុង LocalStorage។',
+        tab_dashboard: 'ស្ថិតិទូទៅ',
+        tab_VP5: 'សៀវភៅពិនិត្យជំងឺ VP5',
+        tab_BP1: 'សៀវភៅពិនិត្យជំងឺ BP1',
+        tab_BP2: 'សៀវភៅពិនិត្យជំងឺ BP2',
+        tab_BP3: 'សៀវភៅពិនិត្យជំងឺ BP3',
+        tab_ERC: 'សៀវភៅពិនិត្យជំងឺ ERC',
+        tab_warehouse: 'ឃ្លាំងឱសថ និងសម្ភារៈពេទ្យ',
+        kpiTotalCases: 'ចំនួនករណីពិនិត្យសរុប',
+        kpiEmergency: 'ចំនួនករណីសង្គ្រោះបន្ទាន់',
+        kpiFirstAid: 'ចំនួនករណីជំនួយបឋម',
+        kpiSupply: 'ចំនួនដងបញ្ចេញសម្ភារៈពេទ្យ',
+        filterAllUnits: 'គ្រប់អង្គភាពទាំងអស់',
+        filterDay: 'តាមថ្ងៃ',
+        filterMonth: 'តាមខែ',
+        filterYear: 'តាមឆ្នាំ',
+        btnExportExcel: 'នាំចេញ Excel (.xlsx)',
+        btnExportPdf: 'នាំចេញ PDF / បោះពុម្ព',
+        btnAddCase: 'បន្ថែមករណីថ្មី',
+        readOnlyBadge: 'សម្រាប់មើលប៉ុណ្ណោះ (គ្មានសិទ្ធិកែប្រែ)',
+        recentCasesTitle: 'បញ្ជីសរុបករណីជំងឺតាមលំដាប់ពេលវេលា',
+        chartUnitTitle: 'ស្ថិតិករណីតាមអង្គភាពនីមួយៗ',
+        chartActivityTitle: 'ការបែងចែកតាមសកម្មភាពវេជ្ជសាស្ត្រ',
         permModalTitle: 'ការកំណត់សិទ្ធិអ្នកប្រើប្រាស់',
-        permModalDesc: 'អ្នកគ្រប់គ្រង (Admin) មានសិទ្ធិពេញលេញ។ អ្នកប្រើប្រាស់ (User) អាចកែប្រែបានតែនៅក្នុងផ្នែកដែលបានជ្រើសរើសប៉ុណ្ណោះ។',
+        permModalDesc: 'អ្នកគ្រប់គ្រង (Admin) មានសិទ្ធិពេញលេញ។ អ្នកប្រើប្រាស់ (User) អាចកែប្រែបានតែផ្នែកដែលបានជ្រើសរើសប៉ុណ្ណោះ។',
         lblNewUserName: 'ឈ្មោះអ្នកប្រើប្រាស់ / គណនី *',
         lblNewUserRole: 'តួនាទី',
         btnAddUser: 'បន្ថែមអ្នកប្រើប្រាស់',
+        btnClose: 'បិទ',
+        btnSavePerm: 'រក្សាទុកការអនុញ្ញាត',
         cluster1Title: 'ព័ត៌មានទទួលអ្នកជំងឺ',
         cluster2Title: 'វេជ្ជបញ្ជា និងសម្ភារៈពេទ្យ (ភ្ជាប់ឃ្លាំងរង)',
-        cluster3Title: 'គ្រូពេទ្យពិនិត្យព្យាបាល',
+        cluster3Title: 'គ្រូពេទ្យពិនិត្យ',
         lblTime: 'ពេលវេលាទទួល (hh:mm dd/mm/yyyy) *',
-        lblPlace: 'កន្លែងទទួលអ្នកជំងឺ *',
+        lblPlace: 'កន្លែងទទួល *',
         lblActivity: 'សកម្មភាពវេជ្ជសាស្ត្រ *',
+        act_kcb: 'ពិនិត្យព្យាបាលបឋម',
+        act_cc: 'សង្គ្រោះបន្ទាន់',
+        act_sc: 'ជំនួយបឋម',
+        act_vt: 'បញ្ចេញសម្ភារៈពេទ្យ',
         lblFullName: 'គោត្តនាម និងនាម *',
         lblGender: 'ភេទ',
+        genderMale: 'ប្រុស',
+        genderFemale: 'ស្រី',
         lblBirthYear: 'ឆ្នាំកំណើត',
         lblPosition: 'តួនាទី',
         lblDept: 'អង្គភាព / ក្រុម',
@@ -706,387 +700,206 @@
         lblDiagnosis: 'រោគវិនិច្ឆ័យ',
         lblIndication: 'ការណែនាំ',
         lblNote: 'កំណត់សម្គាល់',
+        btnAddMedRow: 'បន្ថែមឱសថ',
+        thRxNo: 'ល.រ',
+        thRxMed: 'លេខកូដ / ឈ្មោះឱសថ (ឃ្លាំងរង)',
+        thRxStock: 'ស្តុក',
+        thRxQty: 'បរិមាណ',
+        thRxUsage: 'វិធីប្រើ',
+        thRxDose: 'កម្រិតប្រើ',
+        thRxDel: 'លុប',
+        rxStockNote: 'ប្រព័ន្ធពិនិត្យស្តុកជាក់ស្តែងនៅឃ្លាំងរងដោយស្វ័យប្រវត្តិ។ មិនអាចបញ្ចេញលើសស្តុកបានទេ។',
         lblDoctor: 'គ្រូពេទ្យ / គិលានុបដ្ឋាយិកា *',
-        readOnlyBadge: 'មើលបានតែប៉ុណ្ណោះ (គ្មានសិទ្ធិកែប្រែ)',
-        whOverview: 'ទិដ្ឋភាពទូទៅនៃឃ្លាំង',
-        whCatalog: 'បញ្ជីឱសថ និងសម្ភារៈ',
-        whImportTransfer: 'នាំចូលឃ្លាំងធំ និងផ្ទេរ',
-        whMainReport: 'របាយការណ៍ឃ្លាំងធំ',
-        whSubReport: 'របាយការណ៍ឃ្លាំងរង',
-        whAlerts: 'ការជូនដំណឹងផុតកំណត់ និងស្តុកទាប',
-        summaryListTitle: 'បញ្ជីសរុបករណីជំងឺតាមលំដាប់ពេលវេលា',
-        // Accounts
-        acc_admin: 'អ្នកគ្រប់គ្រងវេជ្ជសាស្ត្រ (Admin)',
-        acc_user_vp5: 'គិលានុបដ្ឋាយិកា VP5 & BP1 (User)',
-        acc_user_kho: 'អ្នកកាន់ឃ្លាំងឱសថ (User)',
-        // Activities
-        act_kcb: 'ពិនិត្យព្យាបាលដំបូង',
-        act_cc: 'សង្គ្រោះបន្ទាន់',
-        act_sc: 'សង្គ្រោះបឋម',
-        act_vt: 'បើកសម្ភារៈពេទ្យ',
-        // Dashboard & Charts
-        chartUnitTitle: 'ស្ថិតិចំនួនករណីតាមអង្គភាព',
-        chartActivityTitle: 'ការបែងចែកតាមសកម្មភាពវេជ្ជសាស្ត្រ',
-        chartCasesLabel: 'ចំនួនករណី',
-        badgeCases: 'ករណី',
-        noMatchingData: 'គ្មានទិន្នន័យត្រូវនឹងការស្វែងរកទេ។',
+        btnCancel: 'បោះបង់',
+        btnSaveCase: 'រក្សាទុក និងបញ្ចេញស្តុក',
+        whSub_overview: 'ទិដ្ឋភាពទូទៅឃ្លាំង',
+        whSub_catalog: 'បញ្ជីឱសថ',
+        whSub_import_transfer: 'នាំចូលឃ្លាំងធំ និងផ្ទេរ',
+        whSub_main_stock: 'ស្តុកឃ្លាំងធំ',
+        whSub_sub_stock: 'ស្តុកឃ្លាំងរង',
+        whSub_alerts: 'ការព្រមានផុតកំណត់ និងស្តុកតិច',
         thTime: 'ពេលវេលា',
         thUnit: 'អង្គភាព',
         thActivity: 'សកម្មភាពវេជ្ជសាស្ត្រ',
-        thActivityShort: 'សកម្មភាព',
-        thFullName: 'គោត្តនាម និងនាម',
-        thNameNsGt: 'ឈ្មោះ (ឆ្នាំ/ភេទ)',
-        thPosition: 'តួនាទី',
-        thDiagnosis: 'រោគវិនិច្ឆ័យ',
-        thSymptomsDiag: 'រោគសញ្ញា / រោគវិនិច្ឆ័យ',
-        thPrescribed: 'វេជ្ជបញ្ជាដែលបានចេញ',
-        thDoctor: 'គ្រូពេទ្យពិនិត្យ',
+        thName: 'គោត្តនាម និងនាម',
+        thPos: 'តួនាទី',
+        thDiag: 'រោគវិនិច្ឆ័យ',
+        thDoctor: 'គ្រូពេទ្យ',
+        thNameBirth: 'ឈ្មោះ (ឆ្នាំ/ភេទ)',
+        thSympDiag: 'រោគសញ្ញា / រោគវិនិច្ឆ័យ',
+        thRx: 'វេជ្ជបញ្ជា',
         thActions: 'សកម្មភាព',
-        // Unit Logbook
-        unitLinkPrefix: 'ភ្ជាប់ផ្ទាល់ជាមួយ',
-        unitLinkSub: 'ឃ្លាំងរង',
-        unitLinkSuffix: 'ដើម្បីពិនិត្យស្តុក និងដកស្វ័យប្រវត្តិពេលចេញវេជ្ជបញ្ជា។',
-        searchPlaceholder: 'ស្វែងរកឈ្មោះអ្នកជំងឺ រោគវិនិច្ឆ័យ គ្រូពេទ្យ...',
-        allActivities: 'គ្រប់សកម្មភាព',
-        noCasesInUnit: 'មិនទាន់មានករណីពិនិត្យនៅ',
-        // Warehouse
-        whKpiTotalCat: 'បញ្ជីឱសថ/សម្ភារៈសរុប',
-        whKpiMainStock: 'ស្តុកឃ្លាំងធំ ស្នួល សរុប',
-        whKpiRedAlert: 'ការជូនដំណឹងក្រហម (ផុតកំណត់/អស់)',
-        whKpiYellowAlert: 'ការជូនដំណឹងលឿង (ជិតផុត/ទាប)',
-        whStockByUnitTitle: 'ស្តុកសរុបតាមអង្គភាព (ឃ្លាំងធំ និងឃ្លាំងរង ៥)',
-        whMainName: 'ឃ្លាំងធំ',
-        whSubPrefix: 'ឃ្លាំង',
-        whStockUnitLabel: 'ឯកតាស្តុក',
-        whCatTitle: 'បញ្ជីប្រកាសឱសថ និងសម្ភារៈពេទ្យ',
-        whBtnAddMed: 'បន្ថែមឱសថថ្មី',
-        thMedCode: 'កូដឱសថ',
+        thMedCode: 'លេខកូដ',
         thMedName: 'ឈ្មោះឱសថ',
-        thIngredient: 'សារធាតុសកម្ម',
         thMedUnit: 'ឯកតា',
-        thMedUnitFull: 'ឯកតាគិត',
+        thActive: 'សារធាតុសកម្ម',
         thStrength: 'កម្រិត',
         thEffect: 'ប្រសិទ្ធភាព',
         thExpiry: 'ថ្ងៃផុតកំណត់',
-        thMinStock: 'កម្រិតស្តុកទាប',
-        thMinThreshold: 'កម្រិតអប្បបរមា',
-        thWarehouse: 'ឃ្លាំង',
-        thOpening: 'ស្តុកដើមគ្រា',
-        thTotalIn: 'នាំចូលសរុប',
-        thTotalOut: 'នាំចេញសរុប',
-        thClosing: 'ស្តុកចុងគ្រា',
-        thAlertStatus: 'ស្ថានភាពជូនដំណឹង',
-        whMainStockLabel: 'ស្តុកឃ្លាំងធំ',
-        whImpTitle: 'នាំចូលឃ្លាំងធំតំបន់កសិកម្មរួម',
-        whBtnTemplate: 'ទាញយកឯកសារគំរូ Excel',
-        lblChooseMed: 'ជ្រើសរើសឱសថ / សម្ភារៈ *',
-        lblImpQty: 'ចំនួននាំចូល *',
-        lblImpDate: 'ថ្ងៃនាំចូល *',
-        lblImpNote: 'កំណត់សម្គាល់ / លេខវិក្កយបត្រ',
-        phImpNote: 'នាំចូលប្រចាំខែ១២',
-        btnConfirmImp: 'បញ្ជាក់ការនាំចូលឃ្លាំងធំ',
-        whTrTitle: 'ផ្ទេរពីឃ្លាំងធំទៅឃ្លាំងរង',
-        lblSubWhRec: 'ឃ្លាំងរងទទួល *',
-        lblTrQty: 'ចំនួនផ្ទេរ *',
-        lblTrNote: 'កំណត់សម្គាល់ការផ្ទេរ',
-        phTrNote: 'ការបើកផ្តល់តាមកាលកំណត់',
-        btnConfirmTr: 'បញ្ជាក់ការផ្ទេរ',
-        whSubReportTitle: 'របាយការណ៍ឃ្លាំងរង៖',
-        whMainReportTitle: 'របាយការណ៍ឃ្លាំងធំតំបន់កសិកម្មរួម',
-        whSubOptionPrefix: 'ឃ្លាំងរង',
-        whSubLabelShort: 'ឃ្លាំង',
-        whMainLabelShort: 'ឃ្លាំងធំ',
-        btnExportExcelShort: 'នាំចេញ Excel',
-        btnExportPdfShort: 'នាំចេញ PDF',
-        whAlertsTitle: 'បញ្ជីជូនដំណឹងផុតកំណត់ និងស្តុកទាប',
-        badgeAlerts: 'ការជូនដំណឹង',
-        noAlerts: 'ឃ្លាំងទាំងអស់មានសុវត្ថិភាព មិនទាន់មានការជូនដំណឹងទេ។',
-        stExpired: 'ផុតកំណត់ហើយ',
-        stOutOfStock: 'អស់ស្តុក',
-        stExpiringSoon: 'ជិតផុតកំណត់',
-        stLowStock: 'ស្តុកទាប',
-        genderMale: 'ប្រុស',
-        genderFemale: 'ស្រី',
-        thRxNo: 'ល.រ',
-        thRxMed: 'កូដឱសថ / ឈ្មោះឱសថ (ឃ្លាំងរង)',
-        thRxStock: 'ស្តុក',
-        thRxQty: 'ចំនួន',
-        thRxUsage: 'របៀបប្រើ',
-        thRxDose: 'កម្រិតប្រើ',
-        thRxDel: 'លុប',
-        rxStockNote: 'ប្រព័ន្ធពិនិត្យស្តុកជាក់ស្តែងនៅឃ្លាំងរងនៃអង្គភាពដោយស្វ័យប្រវត្តិ។ មិនអាចបើកលើសពីស្តុកបច្ចុប្បន្នបានទេ។'
+        thMinStock: 'កម្រិតស្តុកតិច',
+        whKpiCatalog: 'បញ្ជីឱសថ/សម្ភារៈសរុប',
+        whKpiMainStock: 'ស្តុកសរុបឃ្លាំងធំ ស្នួល',
+        whKpiRedAlert: 'ការព្រមានក្រហម (ផុតកំណត់/អស់)',
+        whKpiYellowAlert: 'ការព្រមានលឿង (ជិតផុត/តិច)',
+        whOverviewTitle: 'ស្តុកសរុបតាមអង្គភាព (ឃ្លាំងធំ និងឃ្លាំងរង ៥)',
+        whMainName: 'ឃ្លាំងធំ',
+        whSubPrefix: 'ឃ្លាំង',
+        whUnitStock: 'ឯកតាស្តុក',
+        whCatalogTitle: 'បញ្ជីប្រកាសឱសថ និងសម្ភារៈពេទ្យ',
+        btnAddMed: 'បន្ថែមឱសថថ្មី',
+        whImportTitle: 'នាំចូលឃ្លាំងធំតំបន់កសិកម្មរួម',
+        btnDownloadTpl: 'ទាញយកគំរូ Excel',
+        whSelectMed: 'ជ្រើសរើសឱសថ / សម្ភារៈ *',
+        whImportQty: 'បរិមាណនាំចូល *',
+        whImportDate: 'ថ្ងៃនាំចូល *',
+        whNoteInvoice: 'កំណត់សម្គាល់ / វិក្កយបត្រ',
+        btnConfirmImport: 'បញ្ជាក់ការនាំចូលឃ្លាំងធំ',
+        whTransferTitle: 'ផ្ទេរពីឃ្លាំងធំទៅឃ្លាំងរង',
+        whTargetSub: 'ឃ្លាំងរងទទួល *',
+        whTransferQty: 'បរិមាណផ្ទេរ *',
+        whNoteTransfer: 'កំណត់សម្គាល់ផ្ទេរ',
+        btnConfirmTransfer: 'បញ្ជាក់ការផ្ទេរ',
+        whMainTableTitle: 'តារាង ចេញ - ចូល - ស្តុក ឃ្លាំងធំ',
+        whSubTableTitle: 'តារាង ចេញ - ចូល - ស្តុក ឃ្លាំងរង',
+        whAlertsTitle: 'បញ្ជីព្រមានឱសថផុតកំណត់ និងស្តុកតិច',
+        thOpenStock: 'ស្តុកដើមគ្រា',
+        thTotalIn: 'ចូលសរុប',
+        thTotalOut: 'ចេញសរុប',
+        thCloseStock: 'ស្តុកចុងគ្រា',
+        thWh: 'ឃ្លាំង',
+        thAlertStatus: 'ស្ថានភាពព្រមាន',
+        noCases: 'មិនមានករណីពិនិត្យទេ។',
+        unitBookDescPrefix: 'ភ្ជាប់ដោយផ្ទាល់ជាមួយ',
+        unitBookDescMid: 'ឃ្លាំងរង',
+        unitBookDescSuffix: 'ដើម្បីពិនិត្យស្តុក និងកាត់បន្ថយដោយស្វ័យប្រវត្តិ។',
+        casesSuffix: 'ករណី',
+        alertsSuffix: 'ការព្រមាន'
       }
     };
 
-    // Global UI state
-    let currentLang = 'vi';
-    let activeTab = 'dashboard';
-    let activeWhSubTab = 'overview';
-    let selectedSubWh = 'VP5';
-    let chartByUnit = null;
-    let chartByActivity = null;
-    let appState = null;
-
-    // Default seed data
     function getDefaultState() {
       return {
-        currentUserId: 'admin',
-        users: [
+        lang: 'vi',
+        currentUserId: null,
+        activeTab: 'dashboard',
+        whSubTab: 'overview',
+        whSelectedSubUnit: 'VP5',
+        filters: { unit: 'ALL', periodType: 'month', dateValue: '2026-12' },
+        accounts: [
           {
             id: 'admin',
             password: 'admin123',
             name: 'Quản lý Y tế (Admin)',
             role: 'admin',
-            permissions: { VP5: true, BP1: true, BP2: true, BP3: true, ERC: true, WAREHOUSE: true }
+            permissions: { VP5: true, BP1: true, BP2: true, BP3: true, ERC: true, warehouse: true }
           },
           {
             id: 'user_vp5',
             password: '123456',
             name: 'Y tá VP5 & BP1 (User)',
             role: 'user',
-            permissions: { VP5: true, BP1: true, BP2: false, BP3: false, ERC: false, WAREHOUSE: false }
+            permissions: { VP5: true, BP1: true, BP2: false, BP3: false, ERC: false, warehouse: false }
           },
           {
             id: 'user_kho',
             password: '123456',
             name: 'Thủ kho thuốc (User)',
             role: 'user',
-            permissions: { VP5: false, BP1: false, BP2: false, BP3: false, ERC: false, WAREHOUSE: true }
+            permissions: { VP5: false, BP1: false, BP2: false, BP3: false, ERC: false, warehouse: true }
           }
         ],
-        medicines: [
-          { code: 'TH001', name: 'Paracetamol 500mg', ingredient: 'Paracetamol', unit: 'Viên', strength: '500mg', effect: 'Hạ sốt, giảm đau', expiry: '2027-08-15', minStock: 100 },
-          { code: 'TH002', name: 'Oresol 245', ingredient: 'Natri clorid, Kali clorid, Glucose', unit: 'Gói', strength: '4.1g', effect: 'Bù nước và điện giải', expiry: '2027-05-20', minStock: 50 },
-          { code: 'TH003', name: 'Amoxicillin 500mg', ingredient: 'Amoxicillin', unit: 'Viên', strength: '500mg', effect: 'Kháng sinh điều trị nhiễm khuẩn', expiry: '2027-01-10', minStock: 60 },
-          { code: 'VT001', name: 'Băng cuộn y tế 10cm', ingredient: 'Cotton vô trùng', unit: 'Cuộn', strength: '10cm x 2m', effect: 'Băng bó vết thương, sơ cứu', expiry: '2028-12-01', minStock: 30 },
-          { code: 'VT002', name: 'Cồn y tế 70 độ', ingredient: 'Ethanol 70%', unit: 'Chai', strength: '500ml', effect: 'Sát khuẩn ngoài da, dụng cụ', expiry: '2026-11-30', minStock: 15 },
-          { code: 'VT003', name: 'Gạc vô trùng 10x10cm', ingredient: 'Vải gạc y tế', unit: 'Miếng', strength: '10x10cm', effect: 'Che phủ vết thương', expiry: '2027-03-15', minStock: 80 }
+        medications: [
+          { code: 'TH001', name: 'Paracetamol 500mg', active: 'Paracetamol', unit: 'Viên', strength: '500mg', effect: 'Hạ sốt, giảm đau', expiry: '2027-08-15', minStock: 100 },
+          { code: 'TH002', name: 'Amoxicillin 500mg', active: 'Amoxicillin', unit: 'Viên', strength: '500mg', effect: 'Kháng sinh phổ rộng', expiry: '2027-02-10', minStock: 80 },
+          { code: 'TH003', name: 'Oresol 245', active: 'Natri clorid, Kali clorid', unit: 'Gói', strength: '27.9g', effect: 'Bù nước & điện giải', expiry: '2027-11-20', minStock: 50 },
+          { code: 'TH004', name: 'Berberin 100mg', active: 'Berberin clorid', unit: 'Viên', strength: '100mg', effect: 'Điều trị tiêu chảy', expiry: '2026-12-30', minStock: 60 },
+          { code: 'VT001', name: 'Cồn y tế 70 độ', active: 'Ethanol 70%', unit: 'Chai', strength: '500ml', effect: 'Sát khuẩn vết thương', expiry: '2028-01-01', minStock: 15 },
+          { code: 'VT002', name: 'Băng cuộn y tế 10cm', active: 'Cotton y tế', unit: 'Cuộn', strength: '10cm x 5m', effect: 'Băng bó sơ cứu', expiry: '2026-11-15', minStock: 30 }
         ],
-        // Opening stock for Main & Sub warehouses
-        openingStock: {
-          MAIN: { TH001: 1200, TH002: 500, TH003: 600, VT001: 200, VT002: 80, VT003: 400 },
-          VP5:  { TH001: 200, TH002: 80, TH003: 100, VT001: 40, VT002: 12, VT003: 100 },
-          BP1:  { TH001: 180, TH002: 60, TH003: 90, VT001: 35, VT002: 10, VT003: 90 },
-          BP2:  { TH001: 150, TH002: 50, TH003: 40, VT001: 25, VT002: 8, VT003: 60 },
-          BP3:  { TH001: 160, TH002: 45, TH003: 70, VT001: 20, VT002: 14, VT003: 70 },
-          ERC:  { TH001: 120, TH002: 30, TH003: 60, VT001: 18, VT002: 6, VT003: 50 }
+        inventory: {
+          MAIN: {
+            TH001: { open: 1000, inQty: 500, outQty: 50 },
+            TH002: { open: 600, inQty: 200, outQty: 40 },
+            TH003: { open: 400, inQty: 200, outQty: 30 },
+            TH004: { open: 200, inQty: 50, outQty: 20 },
+            VT001: { open: 80, inQty: 20, outQty: 10 },
+            VT002: { open: 150, inQty: 0, outQty: 20 }
+          },
+          VP5: {
+            TH001: { open: 120, inQty: 50, outQty: 10 },
+            TH002: { open: 90, inQty: 20, outQty: 6 },
+            TH003: { open: 70, inQty: 30, outQty: 8 },
+            TH004: { open: 50, inQty: 10, outQty: 0 },
+            VT001: { open: 18, inQty: 5, outQty: 1 },
+            VT002: { open: 35, inQty: 0, outQty: 2 }
+          },
+          BP1: {
+            TH001: { open: 100, inQty: 20, outQty: 4 },
+            TH002: { open: 60, inQty: 20, outQty: 0 },
+            TH003: { open: 50, inQty: 10, outQty: 2 },
+            TH004: { open: 40, inQty: 0, outQty: 0 },
+            VT001: { open: 12, inQty: 2, outQty: 1 },
+            VT002: { open: 25, inQty: 0, outQty: 3 }
+          },
+          BP2: {
+            TH001: { open: 80, inQty: 0, outQty: 6 },
+            TH002: { open: 45, inQty: 0, outQty: 0 },
+            TH003: { open: 35, inQty: 0, outQty: 0 },
+            TH004: { open: 20, inQty: 0, outQty: 0 },
+            VT001: { open: 8, inQty: 0, outQty: 1 },
+            VT002: { open: 18, inQty: 0, outQty: 2 }
+          },
+          BP3: {
+            TH001: { open: 90, inQty: 30, outQty: 4 },
+            TH002: { open: 55, inQty: 10, outQty: 0 },
+            TH003: { open: 40, inQty: 10, outQty: 2 },
+            TH004: { open: 30, inQty: 0, outQty: 0 },
+            VT001: { open: 10, inQty: 0, outQty: 0 },
+            VT002: { open: 22, inQty: 0, outQty: 0 }
+          },
+          ERC: {
+            TH001: { open: 70, inQty: 10, outQty: 2 },
+            TH002: { open: 40, inQty: 0, outQty: 0 },
+            TH003: { open: 30, inQty: 0, outQty: 0 },
+            TH004: { open: 25, inQty: 0, outQty: 0 },
+            VT001: { open: 6, inQty: 0, outQty: 1 },
+            VT002: { open: 15, inQty: 0, outQty: 2 }
+          }
         },
-        // Transactions: IN (import to MAIN), TRANSFER (MAIN -> UNIT), OUT (prescribed from UNIT)
-        transactions: [
-          { id: 'T1', date: '2026-12-01', type: 'IN', from: 'NCC', to: 'MAIN', medCode: 'TH001', qty: 300, note: 'Nhập bổ sung tháng 12' },
-          { id: 'T2', date: '2026-12-02', type: 'TRANSFER', from: 'MAIN', to: 'VP5', medCode: 'TH001', qty: 50, note: 'Điều chuyển định kỳ VP5' },
-          { id: 'T3', date: '2026-12-05', type: 'OUT', from: 'VP5', to: 'PATIENT', medCode: 'TH001', qty: 6, note: 'Đơn thuốc ca #1' },
-          { id: 'T4', date: '2026-12-10', type: 'OUT', from: 'BP1', to: 'PATIENT', medCode: 'VT001', qty: 2, note: 'Sơ cứu vết thương' },
-          { id: 'T5', date: '2026-12-15', type: 'OUT', from: 'BP2', to: 'PATIENT', medCode: 'TH002', qty: 4, note: 'Mất nước do nắng nóng' }
-        ],
         cases: [
-          {
-            id: 'C1001',
-            unit: 'VP5',
-            timeStr: '08:30 20/12/2026',
-            isoDate: '2026-12-20T08:30:00',
-            place: 'Phòng y tế VP5',
-            activity: 'Khám chữa bệnh ban đầu',
-            name: 'Nguyễn Văn Hùng',
-            gender: 'Nam',
-            birthYear: 1991,
-            position: 'Kỹ thuật viên',
-            dept: 'Đội cơ giới VP5',
-            symptoms: 'Sốt nhẹ 38.2°C, đau đầu, mệt mỏi',
-            diagnosis: 'Cảm cúm thông thường',
-            indication: 'Uống thuốc hạ sốt, nghỉ ngơi',
-            note: 'Tái khám nếu sốt > 39°C',
-            doctor: 'BS. Trần Minh Quân',
-            prescriptions: [
-              { medCode: 'TH001', medName: 'Paracetamol 500mg', unit: 'Viên', qty: 6, usage: 'Uống sau ăn', dose: '1 viên/lần x 3 lần/ngày' }
-            ]
-          },
-          {
-            id: 'C1002',
-            unit: 'BP1',
-            timeStr: '10:15 21/12/2026',
-            isoDate: '2026-12-21T10:15:00',
-            place: 'Phòng y tế BP1',
-            activity: 'Sơ cứu',
-            name: 'Sok Dara',
-            gender: 'Nam',
-            birthYear: 1996,
-            position: 'Công nhân nông trường',
-            dept: 'Lô chuối BP1',
-            symptoms: 'Trầy xước cẳng tay phải khi làm vườn',
-            diagnosis: 'Vết thương phần mềm nông',
-            indication: 'Rửa sát khuẩn và băng bó',
-            note: 'Thay băng sau 2 ngày',
-            doctor: 'YS. Lê Thị Hoa',
-            prescriptions: [
-              { medCode: 'VT001', medName: 'Băng cuộn y tế 10cm', unit: 'Cuộn', qty: 1, usage: 'Băng ngoài da', dose: '1 cuộn' },
-              { medCode: 'VT003', medName: 'Gạc vô trùng 10x10cm', unit: 'Miếng', qty: 3, usage: 'Che phủ vết thương', dose: '3 miếng' }
-            ]
-          },
-          {
-            id: 'C1003',
-            unit: 'BP2',
-            timeStr: '14:20 21/12/2026',
-            isoDate: '2026-12-21T14:20:00',
-            place: 'Phòng y tế BP2',
-            activity: 'Cấp cứu',
-            name: 'Phan Văn Tuấn',
-            gender: 'Nam',
-            birthYear: 1988,
-            position: 'Tài xế xe nâng',
-            dept: 'Xưởng đóng gói BP2',
-            symptoms: 'Chóng mặt, vã mồ hôi, tụt huyết áp nhẹ do nắng',
-            diagnosis: 'Say nắng / Mất nước điện giải',
-            indication: 'Hạ thân nhiệt, bù điện giải khẩn cấp',
-            note: 'Theo dõi 2 giờ, đã ổn định',
-            doctor: 'BS. Nguyễn Hoàng Nam',
-            prescriptions: [
-              { medCode: 'TH002', medName: 'Oresol 245', unit: 'Gói', qty: 2, usage: 'Pha 200ml nước sôi để nguội', dose: 'Uống từng ngụm' }
-            ]
-          },
-          {
-            id: 'C1004',
-            unit: 'ERC',
-            timeStr: '09:00 22/12/2026',
-            isoDate: '2026-12-22T09:00:00',
-            place: 'Phòng y tế ERC',
-            activity: 'Xuất vật tư y tế',
-            name: 'Chea Sopheak',
-            gender: 'Nữ',
-            birthYear: 1994,
-            position: 'Tổ trưởng vệ sinh',
-            dept: 'Tổ an toàn ERC',
-            symptoms: 'Bổ sung túi sơ cứu lưu động',
-            diagnosis: 'Xuất vật tư định kỳ',
-            indication: 'Cấp phát theo đề xuất',
-            note: 'Đã ký nhận đầy đủ',
-            doctor: 'YS. Phạm Thu Trang',
-            prescriptions: [
-              { medCode: 'VT002', medName: 'Cồn y tế 70 độ', unit: 'Chai', qty: 1, usage: 'Sát khuẩn', dose: 'Theo nhu cầu' },
-              { medCode: 'VT001', medName: 'Băng cuộn y tế 10cm', unit: 'Cuộn', qty: 2, usage: 'Dự phòng sơ cứu', dose: '2 cuộn' }
-            ]
-          },
-          {
-            id: 'C1005',
-            unit: 'BP3',
-            timeStr: '11:45 22/12/2026',
-            isoDate: '2026-12-22T11:45:00',
-            place: 'Phòng y tế BP3',
-            activity: 'Khám chữa bệnh ban đầu',
-            name: 'Trần Thị Mai',
-            gender: 'Nữ',
-            birthYear: 1992,
-            position: 'Nhân viên thống kê',
-            dept: 'Văn phòng BP3',
-            symptoms: 'Đau rát họng, ho khan',
-            diagnosis: 'Viêm họng cấp',
-            indication: 'Uống thuốc kháng sinh & giảm đau',
-            note: 'Uống nhiều nước ấm',
-            doctor: 'BS. Võ Minh Đức',
-            prescriptions: [
-              { medCode: 'TH003', medName: 'Amoxicillin 500mg', unit: 'Viên', qty: 10, usage: 'Uống sau ăn', dose: '1 viên x 2 lần/ngày' }
-            ]
-          }
+          { id: 'CA-1001', unit: 'VP5', time: '08:15 22/12/2026', dateISO: '2026-12-22', place: 'Phòng Y tế VP5', activity: 'Khám chữa bệnh ban đầu', name: 'Nguyễn Văn Hùng', gender: 'Nam', birthYear: 1988, position: 'Kỹ sư nông nghiệp', dept: 'Ban Điều hành VP5', symptoms: 'Đau đầu, sốt nhẹ 38.2°C', diagnosis: 'Sốt siêu vi thông thường', indication: 'Uống thuốc, nghỉ ngơi', note: 'Theo dõi nhiệt độ', doctor: 'BS. Trần Minh Đức', prescription: [{ code: 'TH001', name: 'Paracetamol 500mg', unit: 'Viên', qty: 4, usage: 'Uống sau ăn', dose: '1 viên x 2 lần/ngày' }] },
+          { id: 'CA-1002', unit: 'BP1', time: '09:40 22/12/2026', dateISO: '2026-12-22', place: 'Phòng Y tế BP1', activity: 'Sơ cứu', name: 'Sok Dara', gender: 'Nam', birthYear: 1995, position: 'Công nhân thu hoạch', dept: 'Đội 2 - BP1', symptoms: 'Trầy xước cẳng tay phải', diagnosis: 'Vết thương phần mềm nông', indication: 'Sát khuẩn, băng bó', note: 'Thay băng ngày mai', doctor: 'YS. Lê Thị Hoa', prescription: [{ code: 'VT001', name: 'Cồn y tế 70 độ', unit: 'Chai', qty: 1, usage: 'Rửa vết thương', dose: '1 lần' }, { code: 'VT002', name: 'Băng cuộn y tế 10cm', unit: 'Cuộn', qty: 2, usage: 'Băng bó', dose: '1 lần' }] },
+          { id: 'CA-1003', unit: 'BP2', time: '11:05 21/12/2026', dateISO: '2026-12-21', place: 'Nông trường BP2', activity: 'Cấp cứu', name: 'Chantha Vireak', gender: 'Nam', birthYear: 1991, position: 'Lái xe cơ giới', dept: 'Đội cơ giới BP2', symptoms: 'Say nắng, chóng mặt, buồn nôn', diagnosis: 'Sốc nhiệt nhẹ', indication: 'Đưa vào phòng mát, bù nước', note: 'Ổn định sau 30 phút', doctor: 'BS. Trần Minh Đức', prescription: [{ code: 'TH003', name: 'Oresol 245', unit: 'Gói', qty: 2, usage: 'Pha nước uống', dose: '2 gói/ngày' }] },
+          { id: 'CA-1004', unit: 'BP3', time: '14:20 20/12/2026', dateISO: '2026-12-20', place: 'Phòng Y tế BP3', activity: 'Khám chữa bệnh ban đầu', name: 'Phạm Thị Mai', gender: 'Nữ', birthYear: 1992, position: 'Thủ kho vật tư', dept: 'Kho nông nghiệp BP3', symptoms: 'Đau rát họng, ho khan', diagnosis: 'Viêm họng cấp', indication: 'Dùng kháng sinh & hạ sốt', note: 'Hẹn tái khám sau 3 ngày', doctor: 'YS. Nguyễn Văn Nam', prescription: [{ code: 'TH002', name: 'Amoxicillin 500mg', unit: 'Viên', qty: 6, usage: 'Uống sau ăn', dose: '1 viên x 3 lần/ngày' }] },
+          { id: 'CA-1005', unit: 'ERC', time: '09:00 22/12/2026', dateISO: '2026-12-22', place: 'Phòng Y tế ERC', activity: 'Xuất vật tư y tế', name: 'Chea Sopheak', gender: 'Nữ', birthYear: 1994, position: 'Tổ trưởng vệ sinh', dept: 'Khu ERC', symptoms: 'Xuất vật tư định kỳ', diagnosis: 'Bổ sung túi sơ cứu lưu động', indication: 'Cấp phát theo định mức', note: 'Đã ký nhận', doctor: 'YS. Phạm Thu Trang', prescription: [{ code: 'VT001', name: 'Cồn y tế 70 độ', unit: 'Chai', qty: 1, usage: 'Dùng ngoài', dose: 'Theo định mức' }, { code: 'VT002', name: 'Băng cuộn y tế 10cm', unit: 'Cuộn', qty: 2, usage: 'Sơ cứu', dose: 'Theo định mức' }] }
         ]
       };
     }
+
+    let state = loadState();
+    let unitChartInstance = null;
+    let activityChartInstance = null;
+    let confirmCallback = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          appState = JSON.parse(raw);
-        } else {
-          appState = getDefaultState();
-          saveState();
+          const parsed = JSON.parse(raw);
+          const def = getDefaultState();
+          return { ...def, ...parsed, filters: { ...def.filters, ...(parsed.filters || {}) } };
         }
-      } catch (e) {
-        appState = getDefaultState();
-      }
+      } catch (e) { console.error('Load state error:', e); }
+      return getDefaultState();
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { console.error('Save state error:', e); }
     }
 
-    // Current user & permission helpers
-    function getCurrentUser() {
-      return appState.users.find(u => u.id === appState.currentUserId) || appState.users[0];
-    }
+    function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.vi[key] || key; }
 
-    function canEdit(key) {
-      const user = getCurrentUser();
-      if (user.role === 'admin') return true;
-      return Boolean(user.permissions && user.permissions[key]);
-    }
-
-    // Toast Notification
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-thaco text-white',
-        error: 'bg-red-600 text-white',
-        warning: 'bg-amber-500 text-white',
-        info: 'bg-sky-600 text-white'
-      };
-      const icons = {
-        success: 'fa-circle-check',
-        error: 'fa-circle-exclamation',
-        warning: 'fa-triangle-exclamation',
-        info: 'fa-circle-info'
-      };
-      const el = document.createElement('div');
-      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
-      el.innerHTML = `<i class="fa-solid ${icons[type]} text-sm"></i><span>${msg}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateX(20px)';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    // Stock calculation helpers
-    function getStockSummary(whKey, dateFrom = '', dateTo = '') {
-      const rows = appState.medicines.map(med => {
-        const opening = (appState.openingStock[whKey] && appState.openingStock[whKey][med.code]) || 0;
-        let totalIn = 0;
-        let totalOut = 0;
-
-        appState.transactions.forEach(t => {
-          if (t.medCode !== med.code) return;
-          if (dateFrom && t.date < dateFrom) return;
-          if (dateTo && t.date > dateTo) return;
-          if (t.to === whKey) totalIn += Number(t.qty);
-          if (t.from === whKey) totalOut += Number(t.qty);
-        });
-
-        return {
-          code: med.code,
-          name: med.name,
-          unit: med.unit,
-          expiry: med.expiry,
-          minStock: med.minStock,
-          opening,
-          totalIn,
-          totalOut,
-          closing: opening + totalIn - totalOut
-        };
-      });
-      return rows;
-    }
-
-    function getCurrentStockQty(whKey, medCode) {
-      const rows = getStockSummary(whKey);
-      const item = rows.find(r => r.code === medCode);
-      return item ? item.closing : 0;
-    }
-
-    function t(key) {
-      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key;
-    }
-
-    // Helper to translate activity values stored in Vietnamese
     function translateActivity(act) {
       if (act === 'Khám chữa bệnh ban đầu') return t('act_kcb');
       if (act === 'Cấp cứu') return t('act_cc');
@@ -1095,108 +908,1173 @@
       return act;
     }
 
-    // Helper to translate account display names
-    function getAccountDisplayName(u) {
-      const key = 'acc_' + u.id;
-      return (I18N[currentLang] && I18N[currentLang][key]) || u.name;
+    function translateGender(g) {
+      if (g === 'Nam') return t('genderMale');
+      if (g === 'Nữ') return t('genderFemale');
+      return g || '';
     }
 
-    function applyStaticI18n() {
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        el.textContent = t(key);
-      });
-    }
-
-    function setLanguage(lang) {
-      currentLang = lang;
-      const viBtns = [document.getElementById('btn-lang-vi'), document.getElementById('login-btn-lang-vi')];
-      const kmBtns = [document.getElementById('btn-lang-km'), document.getElementById('login-btn-lang-km')];
-      if (lang === 'vi') {
-        viBtns.forEach(b => { if (b) { b.classList.add('active'); b.classList.remove('inactive'); } });
-        kmBtns.forEach(b => { if (b) { b.classList.add('inactive'); b.classList.remove('active'); } });
-      } else {
-        kmBtns.forEach(b => { if (b) { b.classList.add('active'); b.classList.remove('inactive'); } });
-        viBtns.forEach(b => { if (b) { b.classList.add('inactive'); b.classList.remove('active'); } });
+    function getAccountDisplayName(acc) {
+      if (!acc) return '';
+      if (state.lang === 'km') {
+        if (acc.id === 'admin') return 'អ្នកគ្រប់គ្រងពេទ្យ (Admin)';
+        if (acc.id === 'user_vp5') return 'គិលានុបដ្ឋាយិកា VP5 & BP1 (User)';
+        if (acc.id === 'user_kho') return 'អ្នកកាន់ឃ្លាំងឱសថ (User)';
       }
-      applyStaticI18n();
-      renderAccountSwitcher();
+      return acc.name;
+    }
+
+    function getCurrentUser() {
+      if (!state.currentUserId) return null;
+      return state.accounts.find(a => a.id === state.currentUserId) || null;
+    }
+
+    function hasEditPermission(section) {
+      const user = getCurrentUser();
+      if (!user) return false;
+      if (user.role === 'admin') return true;
+      return !!(user.permissions && user.permissions[section]);
+    }
+
+    function getStock(whKey, medCode) {
+      const wh = state.inventory[whKey];
+      if (!wh || !wh[medCode]) return 0;
+      const item = wh[medCode];
+      return Math.max(0, (item.open || 0) + (item.inQty || 0) - (item.outQty || 0));
+    }
+
+    function ensureInvRecord(whKey, medCode) {
+      if (!state.inventory[whKey]) state.inventory[whKey] = {};
+      if (!state.inventory[whKey][medCode]) state.inventory[whKey][medCode] = { open: 0, inQty: 0, outQty: 0 };
+      return state.inventory[whKey][medCode];
+    }
+
+    function formatTimeNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function parseTimeToISO(str) {
+      const m = str.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function showConfirm(title, message, cb) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = cb;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal(confirmed) {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (confirmCallback) {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        if (confirmed) fn();
+      }
+    }
+
+    function renderApp() {
+      applyStaticTranslations();
+      const loginScreen = document.getElementById('login-screen');
+      const user = getCurrentUser();
+      if (!user) {
+        loginScreen.classList.remove('hidden');
+        loginScreen.classList.add('flex');
+        return;
+      }
+      loginScreen.classList.add('hidden');
+      loginScreen.classList.remove('flex');
+      renderAccountInfo();
       renderTabs();
       renderActiveTab();
-    }
-
-    function renderAccountSwitcher() {
-      const user = getCurrentUser();
-      const labelEl = document.getElementById('current-user-label');
-      if (labelEl) {
-        labelEl.textContent = `${getAccountDisplayName(user)} (${user.id})`;
-      }
-      const btnPerm = document.getElementById('btn-manage-roles');
-      if (user.role === 'admin') {
-        btnPerm.classList.remove('hidden');
-      } else {
-        btnPerm.classList.add('hidden');
-      }
     }
 
     function handleLogin(e) {
       e.preventDefault();
       const id = document.getElementById('login-id').value.trim();
       const pwd = document.getElementById('login-password').value;
-      const user = appState.users.find(u => u.id === id);
-      if (!user || (user.password || '123456') !== pwd) {
-        showToast('Sai ID đăng nhập hoặc mật khẩu!', 'error');
+      const acc = state.accounts.find(a => a.id === id && (a.password || '123456') === pwd);
+      if (!acc) {
+        showToast(state.lang === 'km' ? 'លេខសម្គាល់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ!' : 'Sai ID đăng nhập hoặc mật khẩu!', 'error');
         return;
       }
-      appState.currentUserId = user.id;
-      appState.isLoggedIn = true;
+      state.currentUserId = acc.id;
       saveState();
-      document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('login-form').reset();
-      renderAccountSwitcher();
-      renderActiveTab();
-      showToast(`Đăng nhập thành công: ${getAccountDisplayName(user)}`, 'success');
+      showToast(`${state.lang === 'km' ? 'សូមស្វាគមន៍' : 'Xin chào'}, ${getAccountDisplayName(acc)}!`, 'success');
+      renderApp();
     }
 
     function handleLogout() {
-      appState.isLoggedIn = false;
+      state.currentUserId = null;
       saveState();
-      document.getElementById('login-screen').classList.remove('hidden');
-      showToast('Đã đăng xuất!', 'info');
+      renderApp();
     }
 
-    // Permission modal
-    function openPermissionModal() {
-      const tbody = document.getElementById('permission-table-body');
-      tbody.innerHTML = appState.users.map(u => {
-        const disabled = u.role === 'admin' ? 'disabled checked' : '';
-        const cols = ['VP5', 'BP1', 'BP2', 'BP3', 'ERC', 'WAREHOUSE'];
-        const canDelete = u.id !== 'admin' && u.id !== appState.currentUserId;
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      renderApp();
+    }
+
+    function applyStaticTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      ['btn-lang-vi', 'login-btn-lang-vi'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = `lang-btn ${state.lang === 'vi' ? 'active' : 'inactive'} flex items-center justify-center p-1 rounded-lg bg-white cursor-pointer`;
+      });
+      ['btn-lang-km', 'login-btn-lang-km'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = `lang-btn ${state.lang === 'km' ? 'active' : 'inactive'} flex items-center justify-center p-1 rounded-lg bg-white cursor-pointer`;
+      });
+    }
+
+    function renderAccountInfo() {
+      const user = getCurrentUser();
+      const lbl = document.getElementById('current-user-label');
+      if (lbl && user) lbl.textContent = getAccountDisplayName(user);
+      const btnRoles = document.getElementById('btn-manage-roles');
+      if (btnRoles) btnRoles.style.display = (user && user.role === 'admin') ? 'flex' : 'none';
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('main-tabs');
+      const tabs = [
+        { id: 'dashboard', icon: 'fa-chart-pie', label: t('tab_dashboard') },
+        { id: 'VP5', icon: 'fa-notes-medical', label: t('tab_VP5') },
+        { id: 'BP1', icon: 'fa-notes-medical', label: t('tab_BP1') },
+        { id: 'BP2', icon: 'fa-notes-medical', label: t('tab_BP2') },
+        { id: 'BP3', icon: 'fa-notes-medical', label: t('tab_BP3') },
+        { id: 'ERC', icon: 'fa-notes-medical', label: t('tab_ERC') },
+        { id: 'warehouse', icon: 'fa-warehouse', label: t('tab_warehouse') }
+      ];
+      container.innerHTML = tabs.map(tab => {
+        const active = state.activeTab === tab.id;
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5 font-mono text-xs text-thaco font-semibold">${u.id}</td>
-            <td class="px-3 py-2.5 font-semibold text-slate-800">${getAccountDisplayName(u)}</td>
-            <td class="px-2 py-2.5 text-center">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.role === 'admin' ? 'bg-thaco-light text-thaco' : 'bg-slate-100 text-slate-600'}">
-                ${u.role === 'admin' ? 'Admin' : 'User'}
-              </span>
-            </td>
-            ${cols.map(c => `
-              <td class="px-2 py-2.5 text-center">
-                <input type="checkbox" data-user="${u.id}" data-perm="${c}" ${u.permissions[c] ? 'checked' : ''} ${disabled} class="w-4 h-4 accent-thaco cursor-pointer" />
-              </td>
-            `).join('')}
-            <td class="px-2 py-2.5 text-center">
-              <button type="button" onclick="openChangePasswordModal('${u.id}')" class="p-1 text-amber-600 hover:bg-amber-50 rounded-lg cursor-pointer" title="Đổi mật khẩu">
-                <i class="fa-solid fa-key"></i>
-              </button>
-            </td>
-            <td class="px-2 py-2.5 text-center">
-              ${canDelete ? `<button type="button" onclick="deleteUser('${u.id}')" class="p-1 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer" title="Xóa người dùng"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-slate-300">-</span>'}
-            </td>
-          </tr>
+          <button onclick="switchTab('${tab.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            active ? 'bg-white text-thaco shadow-sm' : 'text-white/90 hover:bg-white/15'
+          }">
+            <i class="fa-solid ${tab.icon}"></i>
+            <span>${tab.label}</span>
+          </button>
         `;
       }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderTabs();
+      renderActiveTab();
+    }
+
+    function renderActiveTab() {
+      const content = document.getElementById('app-content');
+      if (state.activeTab === 'dashboard') {
+        renderDashboard(content);
+      } else if (UNITS.includes(state.activeTab)) {
+        renderUnitBook(content, state.activeTab);
+      } else if (state.activeTab === 'warehouse') {
+        renderWarehouse(content);
+      }
+    }
+
+    function getFilteredCases() {
+      const { unit, periodType, dateValue } = state.filters;
+      return state.cases.filter(c => {
+        if (unit !== 'ALL' && c.unit !== unit) return false;
+        if (dateValue) {
+          if (periodType === 'day' && c.dateISO !== dateValue) return false;
+          if (periodType === 'month' && !c.dateISO.startsWith(dateValue.slice(0, 7))) return false;
+          if (periodType === 'year' && !c.dateISO.startsWith(dateValue.slice(0, 4))) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.dateISO || '').localeCompare(a.dateISO || ''));
+    }
+
+    function renderDashboard(container) {
+      const cases = getFilteredCases();
+      const total = cases.length;
+      const emergency = cases.filter(c => c.activity === 'Cấp cứu').length;
+      const firstAid = cases.filter(c => c.activity === 'Sơ cứu').length;
+      const supply = cases.filter(c => c.activity === 'Xuất vật tư y tế').length;
+
+      const dateInputType = state.filters.periodType === 'day' ? 'date' : (state.filters.periodType === 'month' ? 'month' : 'number');
+      const dateInputVal = state.filters.periodType === 'year' ? state.filters.dateValue.slice(0, 4) : state.filters.dateValue;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shadow-xs no-print">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs">
+            <select onchange="updateFilter('unit', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-medium focus:border-thaco focus:outline-none">
+              <option value="ALL" ${state.filters.unit === 'ALL' ? 'selected' : ''}>${t('filterAllUnits')}</option>
+              ${UNITS.map(u => `<option value="${u}" ${state.filters.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+            </select>
+            <select onchange="updateFilterPeriodType(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-medium focus:border-thaco focus:outline-none">
+              <option value="day" ${state.filters.periodType === 'day' ? 'selected' : ''}>${t('filterDay')}</option>
+              <option value="month" ${state.filters.periodType === 'month' ? 'selected' : ''}>${t('filterMonth')}</option>
+              <option value="year" ${state.filters.periodType === 'year' ? 'selected' : ''}>${t('filterYear')}</option>
+            </select>
+            <input type="${dateInputType}" value="${dateInputVal}" onchange="updateFilter('dateValue', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 font-medium focus:border-thaco focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportDashboardExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-file-excel"></i> ${t('btnExportExcel')}
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-file-pdf"></i> ${t('btnExportPdf')}
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          ${kpiCard(t('kpiTotalCases'), total, 'fa-stethoscope', 'bg-thaco-light text-thaco')}
+          ${kpiCard(t('kpiEmergency'), emergency, 'fa-truck-medical', 'bg-red-50 text-red-600')}
+          ${kpiCard(t('kpiFirstAid'), firstAid, 'fa-kit-medical', 'bg-amber-50 text-amber-600')}
+          ${kpiCard(t('kpiSupply'), supply, 'fa-boxes-packing', 'bg-sky-50 text-sky-600')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5 no-print">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-thaco"></i> ${t('chartUnitTitle')}
+            </h3>
+            <div class="h-60"><canvas id="chart-unit"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-thaco"></i> ${t('chartActivityTitle')}
+            </h3>
+            <div class="h-60"><canvas id="chart-activity"></canvas></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">${t('recentCasesTitle')}</h3>
+            <span class="text-xs font-semibold text-thaco bg-thaco-light px-2.5 py-1 rounded-full">${cases.length} ${t('casesSuffix')}</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 uppercase">
+                <tr>
+                  <th class="px-3 py-2.5">${t('thTime')}</th>
+                  <th class="px-3 py-2.5">${t('thUnit')}</th>
+                  <th class="px-3 py-2.5">${t('thActivity')}</th>
+                  <th class="px-3 py-2.5">${t('thName')}</th>
+                  <th class="px-3 py-2.5">${t('thPos')}</th>
+                  <th class="px-3 py-2.5">${t('thDiag')}</th>
+                  <th class="px-3 py-2.5">${t('thDoctor')}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${cases.length === 0 ? `<tr><td colspan="7" class="text-center py-8 text-slate-400">${t('noCases')}</td></tr>` :
+                  cases.map(c => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-3 py-2.5 whitespace-nowrap font-medium">${c.time}</td>
+                      <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-thaco-light text-thaco font-bold">${c.unit}</span></td>
+                      <td class="px-3 py-2.5">${activityBadge(c.activity)}</td>
+                      <td class="px-3 py-2.5 font-semibold">${c.name}</td>
+                      <td class="px-3 py-2.5 text-slate-600">${c.position || ''}</td>
+                      <td class="px-3 py-2.5 text-slate-700">${c.diagnosis || ''}</td>
+                      <td class="px-3 py-2.5 text-slate-600">${c.doctor}</td>
+                    </tr>
+                  `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      renderDashboardCharts(cases);
+    }
+
+    function kpiCard(label, value, icon, colorClass) {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-4 shadow-xs hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl shrink-0 ${colorClass}">
+            <i class="fa-solid ${icon}"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">${label}</p>
+            <p class="text-2xl font-bold text-slate-900 mt-0.5">${value}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function activityBadge(act) {
+      const label = translateActivity(act);
+      if (act === 'Cấp cứu') return `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">${label}</span>`;
+      if (act === 'Sơ cứu') return `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">${label}</span>`;
+      if (act === 'Xuất vật tư y tế') return `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold">${label}</span>`;
+      return `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${label}</span>`;
+    }
+
+    function updateFilter(key, val) {
+      state.filters[key] = val;
+      saveState();
+      renderActiveTab();
+    }
+
+    function updateFilterPeriodType(type) {
+      state.filters.periodType = type;
+      if (type === 'day' && state.filters.dateValue.length < 10) state.filters.dateValue = '2026-12-22';
+      if (type === 'month') state.filters.dateValue = state.filters.dateValue.slice(0, 7);
+      if (type === 'year') state.filters.dateValue = state.filters.dateValue.slice(0, 4);
+      saveState();
+      renderActiveTab();
+    }
+
+    function renderDashboardCharts(cases) {
+      const ctxUnit = document.getElementById('chart-unit');
+      const ctxAct = document.getElementById('chart-activity');
+      if (!ctxUnit || !ctxAct) return;
+
+      if (unitChartInstance) unitChartInstance.destroy();
+      if (activityChartInstance) activityChartInstance.destroy();
+
+      const unitCounts = UNITS.map(u => cases.filter(c => c.unit === u).length);
+      unitChartInstance = new Chart(ctxUnit, {
+        type: 'bar',
+        data: {
+          labels: UNITS,
+          datasets: [{
+            label: t('casesSuffix'),
+            data: unitCounts,
+            backgroundColor: '#00692B',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      const actKeys = ['Khám chữa bệnh ban đầu', 'Cấp cứu', 'Sơ cứu', 'Xuất vật tư y tế'];
+      const actLabels = actKeys.map(k => translateActivity(k));
+      const actCounts = actKeys.map(k => cases.filter(c => c.activity === k).length);
+      activityChartInstance = new Chart(ctxAct, {
+        type: 'doughnut',
+        data: {
+          labels: actLabels,
+          datasets: [{
+            data: actCounts,
+            backgroundColor: ['#00692B', '#DC2626', '#F59E0B', '#0284C7']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function renderUnitBook(container, unitCode) {
+      const canEdit = hasEditPermission(unitCode);
+      const unitCases = state.cases.filter(c => c.unit === unitCode).sort((a, b) => (b.dateISO || '').localeCompare(a.dateISO || ''));
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-book-medical text-thaco"></i> ${t('tab_' + unitCode)}
+            </h2>
+            <p class="text-xs text-slate-500">${t('unitBookDescPrefix')} <strong>${t('unitBookDescMid')} ${unitCode}</strong> ${t('unitBookDescSuffix')}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            ${canEdit ? `
+              <button onclick="openCaseModal('${unitCode}')" class="px-4 py-2 rounded-xl bg-thaco text-white text-xs font-semibold hover:bg-thaco-dark flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-plus"></i> ${t('btnAddCase')}
+              </button>
+            ` : `
+              <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-eye"></i> ${t('readOnlyBadge')}
+              </span>
+            `}
+            <button onclick="exportUnitExcel('${unitCode}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-file-excel"></i> Excel
+            </button>
+            <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-print"></i> PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-3 border-b border-slate-200 flex flex-wrap gap-2 no-print">
+            <input type="text" id="unit-search" oninput="filterUnitTable()" placeholder="${state.lang === 'km' ? 'ស្វែងរកឈ្មោះអ្នកជំងឺ...' : 'Tìm tên bệnh nhân, chẩn đoán, bác sĩ...'}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-64 focus:border-thaco focus:outline-none" />
+            <select id="unit-act-filter" onchange="filterUnitTable()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:border-thaco focus:outline-none">
+              <option value="">${state.lang === 'km' ? 'សកម្មភាពទាំងអស់' : 'Tất cả hoạt động'}</option>
+              <option value="Khám chữa bệnh ban đầu">${t('act_kcb')}</option>
+              <option value="Cấp cứu">${t('act_cc')}</option>
+              <option value="Sơ cứu">${t('act_sc')}</option>
+              <option value="Xuất vật tư y tế">${t('act_vt')}</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left" id="unit-table">
+              <thead class="bg-slate-100 text-slate-700 uppercase">
+                <tr>
+                  <th class="px-3 py-2.5">${t('thTime')}</th>
+                  <th class="px-3 py-2.5">${t('thActivity')}</th>
+                  <th class="px-3 py-2.5">${t('thNameBirth')}</th>
+                  <th class="px-3 py-2.5">${t('thSympDiag')}</th>
+                  <th class="px-3 py-2.5">${t('thRx')}</th>
+                  <th class="px-3 py-2.5">${t('thDoctor')}</th>
+                  ${canEdit ? `<th class="px-3 py-2.5 text-center no-print">${t('thActions')}</th>` : ''}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${unitCases.length === 0 ? `<tr><td colspan="${canEdit ? 7 : 6}" class="text-center py-8 text-slate-400">${t('noCases')}</td></tr>` :
+                  unitCases.map(c => `
+                    <tr class="hover:bg-slate-50 unit-row" data-search="${(c.name + ' ' + c.diagnosis + ' ' + c.doctor).toLowerCase()}" data-act="${c.activity}">
+                      <td class="px-3 py-2.5 whitespace-nowrap">${c.time}</td>
+                      <td class="px-3 py-2.5 whitespace-nowrap">${activityBadge(c.activity)}</td>
+                      <td class="px-3 py-2.5">
+                        <div class="font-bold text-slate-800">${c.name}</div>
+                        <div class="text-[11px] text-slate-500">${translateGender(c.gender)} &bull; ${c.birthYear || ''} &bull; ${c.position || ''}</div>
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <div class="font-medium text-slate-800">${c.symptoms || ''}</div>
+                        <div class="text-[11px] text-slate-500">${c.diagnosis || ''}</div>
+                      </td>
+                      <td class="px-3 py-2.5">
+                        ${(c.prescription || []).map(p => `<div class="text-[11px]">&bull; <b>${p.name}</b>: ${p.qty} ${p.unit}</div>`).join('') || '<span class="text-slate-400">-</span>'}
+                      </td>
+                      <td class="px-3 py-2.5 text-slate-700">${c.doctor}</td>
+                      ${canEdit ? `
+                        <td class="px-3 py-2.5 text-center whitespace-nowrap no-print">
+                          <button onclick="openCaseModal('${unitCode}', '${c.id}')" class="text-sky-600 hover:text-sky-800 mx-1 cursor-pointer" title="Sửa"><i class="fa-solid fa-pen-to-square"></i></button>
+                          <button onclick="deleteCase('${c.id}')" class="text-red-600 hover:text-red-800 mx-1 cursor-pointer" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                      ` : ''}
+                    </tr>
+                  `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterUnitTable() {
+      const q = (document.getElementById('unit-search')?.value || '').toLowerCase();
+      const act = document.getElementById('unit-act-filter')?.value || '';
+      document.querySelectorAll('.unit-row').forEach(tr => {
+        const matchQ = !q || tr.getAttribute('data-search').includes(q);
+        const matchAct = !act || tr.getAttribute('data-act') === act;
+        tr.style.display = (matchQ && matchAct) ? '' : 'none';
+      });
+    }
+
+    function styleCaseSelects() {
+      const actEl = document.getElementById('case-activity');
+      if (actEl) {
+        const map = {
+          'Khám chữa bệnh ban đầu': 'border-emerald-500 bg-emerald-50 text-emerald-800',
+          'Cấp cứu': 'border-red-500 bg-red-50 text-red-800',
+          'Sơ cứu': 'border-amber-500 bg-amber-50 text-amber-800',
+          'Xuất vật tư y tế': 'border-sky-500 bg-sky-50 text-sky-800'
+        };
+        actEl.className = `w-full px-3 py-2 rounded-lg border-2 font-semibold focus:outline-none transition-colors cursor-pointer ${map[actEl.value] || 'border-slate-300 bg-white text-slate-800'}`;
+      }
+      const gEl = document.getElementById('case-gender');
+      if (gEl) {
+        const gClass = gEl.value === 'Nữ'
+          ? 'border-pink-500 bg-pink-50 text-pink-800'
+          : 'border-blue-500 bg-blue-50 text-blue-800';
+        gEl.className = `w-full px-3 py-2 rounded-lg border-2 font-semibold focus:outline-none transition-colors cursor-pointer ${gClass}`;
+      }
+    }
+
+    function openCaseModal(unitCode, editId = null) {
+      if (!hasEditPermission(unitCode)) { showToast('Bạn không có quyền chỉnh sửa sổ này!', 'error'); return; }
+      const form = document.getElementById('case-form');
+      form.reset();
+      document.getElementById('case-unit-code').value = unitCode;
+      document.getElementById('case-edit-id').value = editId || '';
+      document.getElementById('prescription-rows').innerHTML = '';
+
+      if (editId) {
+        const c = state.cases.find(x => x.id === editId);
+        if (!c) return;
+        document.getElementById('modal-case-title').textContent = `${state.lang === 'km' ? 'កែប្រែករណី' : 'Cập nhật ca khám'} (${unitCode})`;
+        document.getElementById('case-time').value = c.time;
+        document.getElementById('case-place').value = c.place || '';
+        document.getElementById('case-activity').value = c.activity;
+        document.getElementById('case-name').value = c.name;
+        document.getElementById('case-gender').value = c.gender || 'Nam';
+        document.getElementById('case-birthyear').value = c.birthYear || '';
+        document.getElementById('case-position').value = c.position || '';
+        document.getElementById('case-dept').value = c.dept || '';
+        document.getElementById('case-symptoms').value = c.symptoms || '';
+        document.getElementById('case-diagnosis').value = c.diagnosis || '';
+        document.getElementById('case-indication').value = c.indication || '';
+        document.getElementById('case-note').value = c.note || '';
+        document.getElementById('case-doctor').value = c.doctor || '';
+        (c.prescription || []).forEach(p => addPrescriptionRow(p));
+      } else {
+        document.getElementById('modal-case-title').textContent = `${t('btnAddCase')} (${unitCode})`;
+        document.getElementById('case-time').value = formatTimeNow();
+        document.getElementById('case-place').value = `Phòng Y tế ${unitCode}`;
+        addPrescriptionRow();
+      }
+      styleCaseSelects();
+      const modal = document.getElementById('modal-case');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCaseModal() {
+      const modal = document.getElementById('modal-case');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function addPrescriptionRow(preset = null) {
+      const unitCode = document.getElementById('case-unit-code').value;
+      const tbody = document.getElementById('prescription-rows');
+      const idx = tbody.children.length + 1;
+      const listId = `med-datalist-${idx}-${Date.now()}`;
+
+      const tr = document.createElement('tr');
+      tr.className = 'rx-row';
+      const datalistOpts = state.medications.map(m => {
+        const stock = getStock(unitCode, m.code);
+        return `<option value="${m.code} - ${m.name} (${t('thRxStock')}: ${stock})"></option>`;
+      }).join('');
+
+      const presetMed = preset ? state.medications.find(m => m.code === preset.code) : null;
+      const presetText = preset ? `${preset.code} - ${preset.name}` : '';
+      const presetUnit = preset ? preset.unit : (presetMed ? presetMed.unit : '-');
+      const presetStock = preset ? getStock(unitCode, preset.code) : '-';
+
+      tr.innerHTML = `
+        <td class="px-2 py-2 text-center font-semibold rx-stt">${idx}</td>
+        <td class="px-2 py-2">
+          <input type="text" list="${listId}" value="${presetText}" oninput="onInputMedRow(this)" placeholder="${state.lang === 'km' ? 'វាយលេខកូដ ឬឈ្មោះឱសថ...' : 'Gõ mã hoặc tên thuốc (VD: TH001)'}" class="w-full px-2 py-1.5 rounded border border-slate-300 rx-med-input focus:border-thaco focus:outline-none" />
+          <datalist id="${listId}">${datalistOpts}</datalist>
+          <input type="hidden" class="rx-code-hidden" value="${preset ? preset.code : ''}" />
+        </td>
+        <td class="px-2 py-2 text-center rx-unit font-medium">${presetUnit}</td>
+        <td class="px-2 py-2 text-center rx-stock font-bold text-thaco">${presetStock}</td>
+        <td class="px-2 py-2">
+          <input type="number" min="1" value="${preset ? preset.qty : 1}" class="w-full px-2 py-1.5 rounded border border-slate-300 text-center rx-qty focus:border-thaco focus:outline-none" />
+        </td>
+        <td class="px-2 py-2">
+          <input type="text" value="${preset ? preset.usage : ''}" placeholder="${state.lang === 'km' ? 'លេបក្រោយអាហារ' : 'Uống sau ăn'}" class="w-full px-2 py-1.5 rounded border border-slate-300 rx-usage focus:border-thaco focus:outline-none" />
+        </td>
+        <td class="px-2 py-2">
+          <input type="text" value="${preset ? preset.dose : ''}" placeholder="${state.lang === 'km' ? '១គ្រាប់ x ២ដង/ថ្ងៃ' : '1 viên x 2 lần/ngày'}" class="w-full px-2 py-1.5 rounded border border-slate-300 rx-dose focus:border-thaco focus:outline-none" />
+        </td>
+        <td class="px-2 py-2 text-center">
+          <button type="button" onclick="this.closest('tr').remove(); renumberRxRows();" class="text-red-500 hover:text-red-700 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function onInputMedRow(input) {
+      const tr = input.closest('tr');
+      const unitCode = document.getElementById('case-unit-code').value;
+      const val = input.value.trim();
+      const code = val.split(' - ')[0].trim();
+      const med = state.medications.find(m => m.code.toLowerCase() === code.toLowerCase() || m.name.toLowerCase() === val.toLowerCase());
+      if (med) {
+        tr.querySelector('.rx-code-hidden').value = med.code;
+        tr.querySelector('.rx-unit').textContent = med.unit;
+        const st = getStock(unitCode, med.code);
+        const stEl = tr.querySelector('.rx-stock');
+        stEl.textContent = st;
+        stEl.className = `px-2 py-2 text-center rx-stock font-bold ${st <= med.minStock ? 'text-red-600' : 'text-thaco'}`;
+      } else {
+        tr.querySelector('.rx-code-hidden').value = '';
+        tr.querySelector('.rx-unit').textContent = '-';
+        tr.querySelector('.rx-stock').textContent = '-';
+      }
+    }
+
+    function renumberRxRows() {
+      document.querySelectorAll('#prescription-rows .rx-stt').forEach((el, i) => { el.textContent = i + 1; });
+    }
+
+    function handleCaseSubmit(e) {
+      e.preventDefault();
+      const unitCode = document.getElementById('case-unit-code').value;
+      const editId = document.getElementById('case-edit-id').value;
+      const rows = Array.from(document.querySelectorAll('#prescription-rows .rx-row'));
+
+      let oldPrescription = [];
+      if (editId) {
+        const oldCase = state.cases.find(x => x.id === editId);
+        if (oldCase) oldPrescription = oldCase.prescription || [];
+      }
+
+      const newPrescription = [];
+      for (const tr of rows) {
+        const code = tr.querySelector('.rx-code-hidden').value.trim();
+        const qty = parseInt(tr.querySelector('.rx-qty').value, 10) || 0;
+        if (!code || qty <= 0) continue;
+        const med = state.medications.find(m => m.code === code);
+        if (!med) continue;
+        newPrescription.push({
+          code,
+          name: med.name,
+          unit: med.unit,
+          qty,
+          usage: tr.querySelector('.rx-usage').value.trim(),
+          dose: tr.querySelector('.rx-dose').value.trim()
+        });
+      }
+
+      // Kiểm tra tồn kho (cộng trả lại số lượng cũ nếu đang sửa)
+      const oldMap = {};
+      oldPrescription.forEach(p => { oldMap[p.code] = (oldMap[p.code] || 0) + p.qty; });
+      const reqMap = {};
+      newPrescription.forEach(p => { reqMap[p.code] = (reqMap[p.code] || 0) + p.qty; });
+
+      for (const code in reqMap) {
+        const avail = getStock(unitCode, code) + (oldMap[code] || 0);
+        if (reqMap[code] > avail) {
+          const med = state.medications.find(m => m.code === code);
+          showToast(`Không đủ tồn kho tại Kho phụ ${unitCode} cho ${med ? med.name : code} (Còn: ${avail}, Kê: ${reqMap[code]})`, 'error');
+          return;
+        }
+      }
+
+      // Hoàn trả tồn cũ nếu sửa
+      oldPrescription.forEach(p => {
+        const rec = ensureInvRecord(unitCode, p.code);
+        rec.outQty = Math.max(0, (rec.outQty || 0) - p.qty);
+      });
+      // Trừ tồn mới
+      newPrescription.forEach(p => {
+        const rec = ensureInvRecord(unitCode, p.code);
+        rec.outQty = (rec.outQty || 0) + p.qty;
+      });
+
+      const timeStr = document.getElementById('case-time').value.trim();
+      const caseObj = {
+        id: editId || ('CA-' + Date.now().toString().slice(-6)),
+        unit: unitCode,
+        time: timeStr,
+        dateISO: parseTimeToISO(timeStr),
+        place: document.getElementById('case-place').value.trim(),
+        activity: document.getElementById('case-activity').value,
+        name: document.getElementById('case-name').value.trim(),
+        gender: document.getElementById('case-gender').value,
+        birthYear: parseInt(document.getElementById('case-birthyear').value, 10) || '',
+        position: document.getElementById('case-position').value.trim(),
+        dept: document.getElementById('case-dept').value.trim(),
+        symptoms: document.getElementById('case-symptoms').value.trim(),
+        diagnosis: document.getElementById('case-diagnosis').value.trim(),
+        indication: document.getElementById('case-indication').value.trim(),
+        note: document.getElementById('case-note').value.trim(),
+        doctor: document.getElementById('case-doctor').value.trim(),
+        prescription: newPrescription
+      };
+
+      if (editId) {
+        const idx = state.cases.findIndex(x => x.id === editId);
+        if (idx !== -1) state.cases[idx] = caseObj;
+        showToast('Đã cập nhật ca khám và điều chỉnh tồn kho!', 'success');
+      } else {
+        state.cases.unshift(caseObj);
+        showToast('Đã lưu ca khám mới và tự động trừ Kho phụ!', 'success');
+      }
+
+      saveState();
+      closeCaseModal();
+      renderActiveTab();
+    }
+
+    function deleteCase(id) {
+      const c = state.cases.find(x => x.id === id);
+      if (!c) return;
+      showConfirm('Xóa ca khám', `Bạn có chắc muốn xóa ca khám của ${c.name}? Số lượng thuốc đã kê sẽ được hoàn lại Kho phụ ${c.unit}.`, () => {
+        (c.prescription || []).forEach(p => {
+          const rec = ensureInvRecord(c.unit, p.code);
+          rec.outQty = Math.max(0, (rec.outQty || 0) - p.qty);
+        });
+        state.cases = state.cases.filter(x => x.id !== id);
+        saveState();
+        showToast('Đã xóa ca khám và hoàn lại tồn kho!', 'info');
+        renderActiveTab();
+      });
+    }
+
+    function renderWarehouse(container) {
+      const canEdit = hasEditPermission('warehouse');
+      const subTabs = [
+        { id: 'overview', icon: 'fa-chart-simple', label: t('whSub_overview') },
+        { id: 'catalog', icon: 'fa-pills', label: t('whSub_catalog') },
+        { id: 'import_transfer', icon: 'fa-truck-ramp-box', label: t('whSub_import_transfer') },
+        { id: 'main_stock', icon: 'fa-warehouse', label: t('whSub_main_stock') },
+        { id: 'sub_stock', icon: 'fa-boxes-stacked', label: t('whSub_sub_stock') },
+        { id: 'alerts', icon: 'fa-triangle-exclamation', label: t('whSub_alerts') }
+      ];
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 no-print">
+          <div class="flex flex-wrap gap-1.5">
+            ${subTabs.map(st => `
+              <button onclick="switchWhSubTab('${st.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+                state.whSubTab === st.id ? 'bg-thaco text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-thaco-light/50'
+              }">
+                <i class="fa-solid ${st.icon}"></i> ${st.label}
+              </button>
+            `).join('')}
+          </div>
+          ${!canEdit ? `<span class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-eye"></i> ${t('readOnlyBadge')}</span>` : ''}
+        </div>
+        <div id="wh-content"></div>
+      `;
+
+      const whContent = document.getElementById('wh-content');
+      if (state.whSubTab === 'overview') renderWhOverview(whContent);
+      else if (state.whSubTab === 'catalog') renderWhCatalog(whContent, canEdit);
+      else if (state.whSubTab === 'import_transfer') renderWhImportTransfer(whContent, canEdit);
+      else if (state.whSubTab === 'main_stock') renderWhStockTable(whContent, 'MAIN');
+      else if (state.whSubTab === 'sub_stock') renderWhSubStock(whContent);
+      else if (state.whSubTab === 'alerts') renderWhAlerts(whContent);
+    }
+
+    function switchWhSubTab(id) {
+      state.whSubTab = id;
+      saveState();
+      renderActiveTab();
+    }
+
+    function getWhAlerts() {
+      const today = new Date();
+      const alerts = [];
+      ['MAIN', ...UNITS].forEach(wh => {
+        state.medications.forEach(m => {
+          const stock = getStock(wh, m.code);
+          const expDate = new Date(m.expiry);
+          const daysLeft = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+          if (daysLeft < 0) alerts.push({ wh, med: m, stock, type: 'danger', msg: state.lang === 'km' ? 'ផុតកំណត់ហើយ' : 'Đã hết hạn' });
+          else if (daysLeft <= 60) alerts.push({ wh, med: m, stock, type: 'warning', msg: state.lang === 'km' ? `នៅសល់ ${daysLeft} ថ្ងៃ` : `Sắp hết hạn (${daysLeft} ngày)` });
+          if (stock <= 0) alerts.push({ wh, med: m, stock, type: 'danger', msg: state.lang === 'km' ? 'អស់ស្តុក' : 'Hết hàng' });
+          else if (stock <= m.minStock) alerts.push({ wh, med: m, stock, type: 'warning', msg: state.lang === 'km' ? 'ស្តុកតិច' : 'Tồn kho ít' });
+        });
+      });
+      return alerts;
+    }
+
+    function renderWhOverview(container) {
+      const alerts = getWhAlerts();
+      const redCount = alerts.filter(a => a.type === 'danger').length;
+      const yellowCount = alerts.filter(a => a.type === 'warning').length;
+      const mainTotal = state.medications.reduce((s, m) => s + getStock('MAIN', m.code), 0);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-xs text-slate-500">${t('whKpiCatalog')}</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1">${state.medications.length}</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-xs text-slate-500">${t('whKpiMainStock')}</p>
+            <p class="text-2xl font-bold text-thaco mt-1">${mainTotal.toLocaleString()}</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-xs text-slate-500">${t('whKpiRedAlert')}</p>
+            <p class="text-2xl font-bold text-red-600 mt-1">${redCount}</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <p class="text-xs text-slate-500">${t('whKpiYellowAlert')}</p>
+            <p class="text-2xl font-bold text-amber-600 mt-1">${yellowCount}</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <h3 class="font-bold text-sm text-slate-800 mb-3">${t('whOverviewTitle')}</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            ${['MAIN', ...UNITS].map(wh => {
+              const total = state.medications.reduce((s, m) => s + getStock(wh, m.code), 0);
+              return `
+                <div class="p-3 rounded-xl border ${wh === 'MAIN' ? 'bg-thaco-light/60 border-thaco-border' : 'bg-slate-50 border-slate-200'} text-center">
+                  <div class="text-xs font-bold ${wh === 'MAIN' ? 'text-thaco' : 'text-slate-600'}">${wh === 'MAIN' ? t('whMainName') : `${t('whSubPrefix')} ${wh}`}</div>
+                  <div class="text-xl font-bold text-slate-900 my-1">${total.toLocaleString()}</div>
+                  <div class="text-[11px] text-slate-500">${t('whUnitStock')}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWhCatalog(container, canEdit) {
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">${t('whCatalogTitle')}</h3>
+            ${canEdit ? `<button onclick="openMedModal()" class="px-3.5 py-1.5 rounded-xl bg-thaco text-white text-xs font-semibold hover:bg-thaco-dark cursor-pointer"><i class="fa-solid fa-plus"></i> ${t('btnAddMed')}</button>` : ''}
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 uppercase">
+                <tr>
+                  <th class="px-3 py-2.5">${t('thMedCode')}</th>
+                  <th class="px-3 py-2.5">${t('thMedName')}</th>
+                  <th class="px-3 py-2.5">${t('thActive')}</th>
+                  <th class="px-3 py-2.5">${t('thMedUnit')}</th>
+                  <th class="px-3 py-2.5">${t('thStrength')}</th>
+                  <th class="px-3 py-2.5">${t('thEffect')}</th>
+                  <th class="px-3 py-2.5">${t('thExpiry')}</th>
+                  <th class="px-3 py-2.5 text-center">${t('thMinStock')}</th>
+                  ${canEdit ? `<th class="px-3 py-2.5 text-center">${t('thActions')}</th>` : ''}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${state.medications.map(m => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2.5 font-bold text-thaco">${m.code}</td>
+                    <td class="px-3 py-2.5 font-semibold">${m.name}</td>
+                    <td class="px-3 py-2.5 text-slate-600">${m.active || ''}</td>
+                    <td class="px-3 py-2.5">${m.unit}</td>
+                    <td class="px-3 py-2.5">${m.strength || ''}</td>
+                    <td class="px-3 py-2.5 text-slate-600">${m.effect || ''}</td>
+                    <td class="px-3 py-2.5">${m.expiry}</td>
+                    <td class="px-3 py-2.5 text-center font-semibold">${m.minStock}</td>
+                    ${canEdit ? `
+                      <td class="px-3 py-2.5 text-center">
+                        <button onclick="openMedModal('${m.code}')" class="text-sky-600 hover:text-sky-800 mx-1 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+                      </td>
+                    ` : ''}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openMedModal(code = null) {
+      const form = document.getElementById('med-form');
+      form.reset();
+      const modeEl = document.getElementById('med-edit-mode');
+      const codeEl = document.getElementById('med-code');
+      if (code) {
+        const m = state.medications.find(x => x.code === code);
+        if (!m) return;
+        modeEl.value = 'edit';
+        codeEl.value = m.code;
+        codeEl.readOnly = true;
+        document.getElementById('med-name').value = m.name;
+        document.getElementById('med-active').value = m.active || '';
+        document.getElementById('med-unit').value = m.unit;
+        document.getElementById('med-strength').value = m.strength || '';
+        document.getElementById('med-expiry').value = m.expiry;
+        document.getElementById('med-minstock').value = m.minStock;
+        document.getElementById('med-effect').value = m.effect || '';
+      } else {
+        modeEl.value = 'add';
+        codeEl.readOnly = false;
+      }
+      const modal = document.getElementById('modal-med');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMedModal() {
+      const modal = document.getElementById('modal-med');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleMedSubmit(e) {
+      e.preventDefault();
+      const mode = document.getElementById('med-edit-mode').value;
+      const code = document.getElementById('med-code').value.trim().toUpperCase();
+      const obj = {
+        code,
+        name: document.getElementById('med-name').value.trim(),
+        active: document.getElementById('med-active').value.trim(),
+        unit: document.getElementById('med-unit').value.trim(),
+        strength: document.getElementById('med-strength').value.trim(),
+        expiry: document.getElementById('med-expiry').value,
+        minStock: parseInt(document.getElementById('med-minstock').value, 10) || 10,
+        effect: document.getElementById('med-effect').value.trim()
+      };
+      if (mode === 'add') {
+        if (state.medications.some(m => m.code === code)) { showToast('Mã thuốc đã tồn tại!', 'error'); return; }
+        state.medications.push(obj);
+        ['MAIN', ...UNITS].forEach(wh => ensureInvRecord(wh, code));
+        showToast('Đã thêm danh mục thuốc mới!', 'success');
+      } else {
+        const idx = state.medications.findIndex(m => m.code === code);
+        if (idx !== -1) state.medications[idx] = obj;
+        showToast('Đã cập nhật danh mục thuốc!', 'success');
+      }
+      saveState();
+      closeMedModal();
+      renderActiveTab();
+    }
+
+    function renderWhImportTransfer(container, canEdit) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-sm text-thaco"><i class="fa-solid fa-box-open mr-1"></i> ${t('whImportTitle')}</h3>
+              <button onclick="downloadExcelTemplate()" class="text-xs text-thaco font-semibold hover:underline cursor-pointer"><i class="fa-solid fa-download"></i> ${t('btnDownloadTpl')}</button>
+            </div>
+            <form onsubmit="handleImportMain(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">${t('whSelectMed')}</label>
+                <select id="imp-code" required class="w-full px-3 py-2 rounded-lg border border-slate-300">
+                  ${state.medications.map(m => `<option value="${m.code}">${m.code} - ${m.name} (${m.unit})</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">${t('whImportQty')}</label>
+                  <input type="number" id="imp-qty" min="1" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">${t('whImportDate')}</label>
+                  <input type="date" id="imp-date" value="2026-12-22" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">${t('whNoteInvoice')}</label>
+                <input type="text" id="imp-note" placeholder="Nhập lô hàng tháng 12" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <button type="submit" ${!canEdit ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-thaco text-white font-semibold hover:bg-thaco-dark disabled:opacity-50 cursor-pointer">${t('btnConfirmImport')}</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <h3 class="font-bold text-sm text-sky-700 mb-3"><i class="fa-solid fa-truck-fast mr-1"></i> ${t('whTransferTitle')}</h3>
+            <form onsubmit="handleTransferSub(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">${t('whSelectMed')}</label>
+                <select id="trf-code" required class="w-full px-3 py-2 rounded-lg border border-slate-300">
+                  ${state.medications.map(m => `<option value="${m.code}">${m.code} - ${m.name} (Tồn: ${getStock('MAIN', m.code)})</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">${t('whTargetSub')}</label>
+                  <select id="trf-unit" required class="w-full px-3 py-2 rounded-lg border border-slate-300">
+                    ${UNITS.map(u => `<option value="${u}">${t('whSubPrefix')} ${u}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">${t('whTransferQty')}</label>
+                  <input type="number" id="trf-qty" min="1" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">${t('whNoteTransfer')}</label>
+                <input type="text" id="trf-note" placeholder="Cấp phát định kỳ" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <button type="submit" ${!canEdit ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-sky-600 text-white font-semibold hover:bg-sky-700 disabled:opacity-50 cursor-pointer">${t('btnConfirmTransfer')}</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleImportMain(e) {
+      e.preventDefault();
+      const code = document.getElementById('imp-code').value;
+      const qty = parseInt(document.getElementById('imp-qty').value, 10) || 0;
+      if (qty <= 0) return;
+      ensureInvRecord('MAIN', code).inQty += qty;
+      saveState();
+      showToast(`Đã nhập ${qty} ${code} vào Kho tổng!`, 'success');
+      renderActiveTab();
+    }
+
+    function handleTransferSub(e) {
+      e.preventDefault();
+      const code = document.getElementById('trf-code').value;
+      const unit = document.getElementById('trf-unit').value;
+      const qty = parseInt(document.getElementById('trf-qty').value, 10) || 0;
+      const avail = getStock('MAIN', code);
+      if (qty > avail) { showToast(`Kho tổng không đủ tồn! (Còn: ${avail})`, 'error'); return; }
+      ensureInvRecord('MAIN', code).outQty += qty;
+      ensureInvRecord(unit, code).inQty += qty;
+      saveState();
+      showToast(`Đã điều chuyển ${qty} ${code} sang Kho ${unit}!`, 'success');
+      renderActiveTab();
+    }
+
+    function renderWhSubStock(container) {
+      container.innerHTML = `
+        <div class="flex flex-wrap gap-1.5 mb-3 no-print">
+          ${UNITS.map(u => `
+            <button onclick="state.whSelectedSubUnit='${u}'; saveState(); renderActiveTab();" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+              state.whSelectedSubUnit === u ? 'bg-slate-800 text-white' : 'bg-white border border-slate-300 text-slate-700'
+            }">${t('whSubPrefix')} ${u}</button>
+          `).join('')}
+        </div>
+        <div id="wh-sub-table-wrap"></div>
+      `;
+      renderWhStockTable(document.getElementById('wh-sub-table-wrap'), state.whSelectedSubUnit);
+    }
+
+    function renderWhStockTable(container, whKey) {
+      const title = whKey === 'MAIN' ? t('whMainTableTitle') : `${t('whSubTableTitle')} ${whKey}`;
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800">${title}</h3>
+            <button onclick="exportStockExcel('${whKey}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 no-print cursor-pointer">
+              <i class="fa-solid fa-file-excel"></i> Excel
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 uppercase">
+                <tr>
+                  <th class="px-3 py-2.5">${t('thMedCode')}</th>
+                  <th class="px-3 py-2.5">${t('thMedName')}</th>
+                  <th class="px-3 py-2.5 text-center">${t('thMedUnit')}</th>
+                  <th class="px-3 py-2.5 text-right">${t('thOpenStock')}</th>
+                  <th class="px-3 py-2.5 text-right text-emerald-700">${t('thTotalIn')}</th>
+                  <th class="px-3 py-2.5 text-right text-red-700">${t('thTotalOut')}</th>
+                  <th class="px-3 py-2.5 text-right font-bold">${t('thCloseStock')}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${state.medications.map(m => {
+                  const rec = ensureInvRecord(whKey, m.code);
+                  const close = Math.max(0, (rec.open || 0) + (rec.inQty || 0) - (rec.outQty || 0));
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-3 py-2.5 font-bold text-thaco">${m.code}</td>
+                      <td class="px-3 py-2.5 font-semibold">${m.name}</td>
+                      <td class="px-3 py-2.5 text-center">${m.unit}</td>
+                      <td class="px-3 py-2.5 text-right">${rec.open || 0}</td>
+                      <td class="px-3 py-2.5 text-right text-emerald-700 font-medium">${rec.inQty || 0}</td>
+                      <td class="px-3 py-2.5 text-right text-red-700 font-medium">${rec.outQty || 0}</td>
+                      <td class="px-3 py-2.5 text-right font-bold ${close <= m.minStock ? 'text-red-600' : 'text-slate-900'}">${close}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWhAlerts(container) {
+      const alerts = getWhAlerts();
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-500"></i> ${t('whAlertsTitle')}</h3>
+            <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold">${alerts.length} ${t('alertsSuffix')}</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 uppercase">
+                <tr>
+                  <th class="px-3 py-2.5">${t('thMedCode')}</th>
+                  <th class="px-3 py-2.5">${t('thMedName')}</th>
+                  <th class="px-3 py-2.5">${t('thMedUnit')}</th>
+                  <th class="px-3 py-2.5">${t('thWh')}</th>
+                  <th class="px-3 py-2.5">${t('thExpiry')}</th>
+                  <th class="px-3 py-2.5 text-right">${t('thCloseStock')}</th>
+                  <th class="px-3 py-2.5 text-right">${t('thMinStock')}</th>
+                  <th class="px-3 py-2.5">${t('thAlertStatus')}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${alerts.map(a => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2.5 font-bold text-thaco">${a.med.code}</td>
+                    <td class="px-3 py-2.5 font-semibold">${a.med.name}</td>
+                    <td class="px-3 py-2.5">${a.med.unit}</td>
+                    <td class="px-3 py-2.5 font-semibold">${a.wh === 'MAIN' ? t('whMainName') : `${t('whSubPrefix')} ${a.wh}`}</td>
+                    <td class="px-3 py-2.5">${a.med.expiry}</td>
+                    <td class="px-3 py-2.5 text-right font-bold">${a.stock}</td>
+                    <td class="px-3 py-2.5 text-right">${a.med.minStock}</td>
+                    <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full font-semibold ${a.type === 'danger' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}">${a.msg}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPermissionModal() {
+      const tbody = document.getElementById('permission-table-body');
+      tbody.innerHTML = state.accounts.map(acc => `
+        <tr>
+          <td class="px-3 py-2.5 font-mono text-xs text-slate-600">${acc.id}</td>
+          <td class="px-3 py-2.5 font-semibold text-xs">${acc.name}</td>
+          <td class="px-2 py-2.5 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${acc.role === 'admin' ? 'bg-thaco-light text-thaco' : 'bg-slate-100 text-slate-600'}">${acc.role === 'admin' ? 'Admin' : 'User'}</span>
+          </td>
+          ${['VP5', 'BP1', 'BP2', 'BP3', 'ERC', 'warehouse'].map(k => `
+            <td class="px-2 py-2.5 text-center">
+              <input type="checkbox" data-acc="${acc.id}" data-key="${k}" ${acc.role === 'admin' ? 'checked disabled' : (acc.permissions[k] ? 'checked' : '')} class="w-4 h-4 accent-thaco cursor-pointer" />
+            </td>
+          `).join('')}
+          <td class="px-2 py-2.5 text-center">
+            <button type="button" onclick="openChangePasswordModal('${acc.id}')" class="text-amber-600 hover:text-amber-800 cursor-pointer" title="Đổi mật khẩu">
+              <i class="fa-solid fa-key"></i>
+            </button>
+          </td>
+          <td class="px-2 py-2.5 text-center">
+            ${acc.role === 'admin' && acc.id === 'admin' ? '<span class="text-slate-300">-</span>' : `
+              <button type="button" onclick="deleteUserAccount('${acc.id}')" class="text-red-500 hover:text-red-700 cursor-pointer" title="Xóa người dùng">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            `}
+          </td>
+        </tr>
+      `).join('');
       const modal = document.getElementById('modal-permissions');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1204,62 +2082,46 @@
 
     function handleAddUser(e) {
       e.preventDefault();
-      const idInput = document.getElementById('new-user-id');
-      const pwdInput = document.getElementById('new-user-password');
-      const nameInput = document.getElementById('new-user-name');
-      const roleSelect = document.getElementById('new-user-role');
-      const id = idInput.value.trim();
-      const password = pwdInput.value;
-      const name = nameInput.value.trim();
-      const role = roleSelect.value;
+      const id = document.getElementById('new-user-id').value.trim();
+      const password = document.getElementById('new-user-password').value;
+      const name = document.getElementById('new-user-name').value.trim();
+      const role = document.getElementById('new-user-role').value;
       if (!id || !password || !name) return;
-
-      if (appState.users.some(u => u.id === id)) {
-        showToast('ID đăng nhập này đã tồn tại!', 'error');
+      if (state.accounts.some(a => a.id === id)) {
+        showToast('ID đăng nhập đã tồn tại! Vui lòng chọn ID khác.', 'error');
         return;
       }
-
-      const isAdmin = role === 'admin';
-      const newUser = {
+      state.accounts.push({
         id,
         password,
-        name: `${name} (${isAdmin ? 'Admin' : 'User'})`,
+        name,
         role,
-        permissions: {
-          VP5: isAdmin,
-          BP1: isAdmin,
-          BP2: isAdmin,
-          BP3: isAdmin,
-          ERC: isAdmin,
-          WAREHOUSE: isAdmin
-        }
-      };
-
-      appState.users.push(newUser);
+        permissions: role === 'admin'
+          ? { VP5: true, BP1: true, BP2: true, BP3: true, ERC: true, warehouse: true }
+          : { VP5: false, BP1: false, BP2: false, BP3: false, ERC: false, warehouse: false }
+      });
       saveState();
-      idInput.value = '';
-      pwdInput.value = '';
-      nameInput.value = '';
-      roleSelect.value = 'user';
-      renderAccountSwitcher();
+      document.getElementById('add-user-form').reset();
+      showToast('Đã thêm người dùng mới! Hãy tích chọn quyền và lưu.', 'success');
       openPermissionModal();
-      showToast(`Đã thêm người dùng "${newUser.name}" (ID: ${id})!`);
     }
 
-    function deleteUser(userId) {
-      if (userId === 'admin' || userId === appState.currentUserId) return;
-      appState.users = appState.users.filter(u => u.id !== userId);
+    function deleteUserAccount(id) {
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc || acc.id === 'admin') return;
+      state.accounts = state.accounts.filter(a => a.id !== id);
+      if (state.currentUserId === id) state.currentUserId = null;
       saveState();
-      renderAccountSwitcher();
+      showToast(`Đã xóa tài khoản ${acc.name}`, 'info');
       openPermissionModal();
-      showToast('Đã xóa người dùng!', 'warning');
+      renderApp();
     }
 
     function openChangePasswordModal(userId) {
-      const user = appState.users.find(u => u.id === userId);
-      if (!user) return;
-      document.getElementById('chg-pwd-user-id').value = user.id;
-      document.getElementById('chg-pwd-user-label').textContent = `${getAccountDisplayName(user)} (${user.id})`;
+      const acc = state.accounts.find(a => a.id === userId);
+      if (!acc) return;
+      document.getElementById('chg-pwd-user-id').value = acc.id;
+      document.getElementById('chg-pwd-user-label').textContent = `${acc.name} (${acc.id})`;
       document.getElementById('chg-pwd-new').value = '';
       document.getElementById('chg-pwd-confirm').value = '';
       const modal = document.getElementById('modal-change-password');
@@ -1278,21 +2140,16 @@
       const userId = document.getElementById('chg-pwd-user-id').value;
       const newPwd = document.getElementById('chg-pwd-new').value;
       const confirmPwd = document.getElementById('chg-pwd-confirm').value;
-
-      if (!newPwd || newPwd.length < 4) {
-        showToast('Mật khẩu mới phải có ít nhất 4 ký tự!', 'error');
-        return;
-      }
       if (newPwd !== confirmPwd) {
         showToast('Mật khẩu xác nhận không khớp!', 'error');
         return;
       }
-      const user = appState.users.find(u => u.id === userId);
-      if (!user) return;
-      user.password = newPwd;
+      const acc = state.accounts.find(a => a.id === userId);
+      if (!acc) return;
+      acc.password = newPwd;
       saveState();
       closeChangePasswordModal();
-      showToast(`Đã đổi mật khẩu cho tài khoản "${user.id}" thành công!`);
+      showToast(`Đã đổi mật khẩu cho tài khoản ${acc.id}!`, 'success');
     }
 
     function closePermissionModal() {
@@ -1303,287 +2160,20 @@
 
     function savePermissions() {
       document.querySelectorAll('#permission-table-body input[type="checkbox"]').forEach(cb => {
-        const uid = cb.getAttribute('data-user');
-        const perm = cb.getAttribute('data-perm');
-        const user = appState.users.find(u => u.id === uid);
-        if (user && user.role !== 'admin') {
-          user.permissions[perm] = cb.checked;
-        }
+        if (cb.disabled) return;
+        const acc = state.accounts.find(a => a.id === cb.getAttribute('data-acc'));
+        if (acc) acc.permissions[cb.getAttribute('data-key')] = cb.checked;
       });
       saveState();
       closePermissionModal();
+      showToast('Đã lưu cài đặt phân quyền!', 'success');
       renderActiveTab();
-      showToast('Đã lưu cài đặt phân quyền thành công!');
-    }
-
-    // Navigation Tabs
-    function renderTabs() {
-      const tabs = [
-        { id: 'dashboard', label: t('tabDashboard'), icon: 'fa-chart-pie' },
-        ...UNITS.map(u => ({ id: u, label: `${t('tabLogPrefix')} ${u}`, icon: 'fa-book-medical' })),
-        { id: 'warehouse', label: t('tabWarehouse'), icon: 'fa-warehouse' }
-      ];
-      document.getElementById('main-tabs').innerHTML = tabs.map(tab => {
-        const active = tab.id === activeTab;
-        return `
-          <button onclick="switchTab('${tab.id}')" class="whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-slate-200 mt-1">
-          <button type="button" onclick="closeMedModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 cursor-pointer">Hủy</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-thaco text-white font-semibold hover:bg-thaco-dark cursor-pointer">Lưu danh mục</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL: ĐỔI MẬT KHẨU TÀI KHOẢN                                         -->
-  <!-- ===================================================================== -->
-  <div id="modal-change-password" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
-      <div class="bg-thaco text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 class="font-bold text-sm flex items-center gap-2">
-          <i class="fa-solid fa-key"></i>
-          <span>Đổi mật khẩu</span>
-        </h3>
-        <button onclick="closeChangePasswordModal()" class="text-white/80 hover:text-white text-lg cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <form onsubmit="handleChangePassword(event)" class="p-5 space-y-3 text-xs">
-        <input type="hidden" id="chg-pwd-user-id" />
-        <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700">
-          Tài khoản: <strong id="chg-pwd-user-label" class="text-thaco"></strong>
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Mật khẩu mới *</label>
-          <input type="password" id="chg-pwd-new" required minlength="4" placeholder="Nhập mật khẩu mới" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới *</label>
-          <input type="password" id="chg-pwd-confirm" required minlength="4" placeholder="Nhập lại mật khẩu mới" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 cursor-pointer">Hủy</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-thaco text-white font-semibold hover:bg-thaco-dark cursor-pointer">Lưu mật khẩu</button>
-        </div>
-      </form>
-    </div>
-  </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">${t('filterTo')}</label>
-                <input type="date" id="dash-to" onchange="updateDashboardData()" class="px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">${t('filterUnit')}</label>
-                <select id="dash-unit" onchange="updateDashboardData()" class="px-3 py-2 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none">
-                  <option value="ALL">${t('allUnits')}</option>
-                  ${UNITS.map(u => `<option value="${u}">${u}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="exportDashboardExcel()" class="px-3.5 py-2 rounded-xl bg-thaco text-white text-xs font-semibold hover:bg-thaco-dark flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-file-excel"></i>
-                <span>${t('btnExcel')}</span>
-              </button>
-              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-file-pdf"></i>
-                <span>${t('btnPDF')}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- KPI Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-thaco-light text-thaco flex items-center justify-center text-xl">
-                <i class="fa-solid fa-stethoscope"></i>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500 font-medium">${t('kpiTotal')}</p>
-                <p id="kpi-total" class="text-2xl font-bold text-slate-900">0</p>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-truck-medical"></i>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500 font-medium">${t('kpiEmergency')}</p>
-                <p id="kpi-emergency" class="text-2xl font-bold text-red-600">0</p>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-kit-medical"></i>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500 font-medium">${t('kpiFirstAid')}</p>
-                <p id="kpi-firstaid" class="text-2xl font-bold text-amber-600">0</p>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-boxes-packing"></i>
-              </div>
-              <div>
-                <p class="text-xs text-slate-500 font-medium">${t('kpiSupply')}</p>
-                <p id="kpi-supply" class="text-2xl font-bold text-sky-600">0</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Charts -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-              <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-chart-column text-thaco"></i>
-                ${t('chartUnitTitle')}
-              </h3>
-              <div class="h-64 relative">
-                <canvas id="chart-unit"></canvas>
-              </div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-              <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-chart-pie text-thaco"></i>
-                ${t('chartActivityTitle')}
-              </h3>
-              <div class="h-64 relative flex items-center justify-center">
-                <canvas id="chart-activity"></canvas>
-              </div>
-            </div>
-          </div>
-
-          <!-- Summary Table -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-              <h3 class="text-sm font-bold text-slate-800">${t('summaryListTitle')}</h3>
-              <span id="dash-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-thaco-light text-thaco">0 ${t('badgeCases')}</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-50 text-slate-700 uppercase">
-                  <tr>
-                    <th class="px-3 py-2.5">${t('thTime')}</th>
-                    <th class="px-3 py-2.5">${t('thUnit')}</th>
-                    <th class="px-3 py-2.5">${t('thActivity')}</th>
-                    <th class="px-3 py-2.5">${t('thFullName')}</th>
-                    <th class="px-3 py-2.5">${t('thPosition')}</th>
-                    <th class="px-3 py-2.5">${t('thDiagnosis')}</th>
-                    <th class="px-3 py-2.5">${t('thDoctor')}</th>
-                  </tr>
-                </thead>
-                <tbody id="dash-table-body" class="divide-y divide-slate-200"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
-      updateDashboardData();
-    }
-
-    function getFilteredDashboardCases() {
-      const from = document.getElementById('dash-from')?.value || '';
-      const to = document.getElementById('dash-to')?.value || '';
-      const unit = document.getElementById('dash-unit')?.value || 'ALL';
-      return appState.cases
-        .filter(c => {
-          const d = (c.isoDate || '').slice(0, 10);
-          if (from && d < from) return false;
-          if (to && d > to) return false;
-          if (unit !== 'ALL' && c.unit !== unit) return false;
-          return true;
-        })
-        .sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
-    }
-
-    function updateDashboardData() {
-      const list = getFilteredDashboardCases();
-      const total = list.length;
-      const emergency = list.filter(c => c.activity === 'Cấp cứu').length;
-      const firstAid = list.filter(c => c.activity === 'Sơ cứu').length;
-      const supply = list.filter(c => c.activity === 'Xuất vật tư y tế').length;
-
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-emergency').textContent = emergency;
-      document.getElementById('kpi-firstaid').textContent = firstAid;
-      document.getElementById('kpi-supply').textContent = supply;
-      document.getElementById('dash-count-badge').textContent = `${total} ${t('badgeCases')}`;
-
-      const tbody = document.getElementById('dash-table-body');
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">${t('noMatchingData')}</td></tr>`;
-      } else {
-        tbody.innerHTML = list.map(c => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5 whitespace-nowrap font-medium text-slate-700">${c.timeStr}</td>
-            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-thaco-light text-thaco font-bold">${c.unit}</span></td>
-            <td class="px-3 py-2.5">
-              <span class="px-2 py-0.5 rounded-full font-semibold ${
-                c.activity === 'Cấp cứu' ? 'bg-red-100 text-red-700' :
-                c.activity === 'Sơ cứu' ? 'bg-amber-100 text-amber-700' :
-                c.activity === 'Xuất vật tư y tế' ? 'bg-sky-100 text-sky-700' :
-                'bg-emerald-100 text-emerald-700'
-              }">${translateActivity(c.activity)}</span>
-            </td>
-            <td class="px-3 py-2.5 font-semibold text-slate-900">${c.name}</td>
-            <td class="px-3 py-2.5 text-slate-600">${c.position || '-'}</td>
-            <td class="px-3 py-2.5 text-slate-700">${c.diagnosis || '-'}</td>
-            <td class="px-3 py-2.5 text-slate-600">${c.doctor}</td>
-          </tr>
-        `).join('');
-      }
-
-      // Update Charts
-      const unitCounts = UNITS.map(u => list.filter(c => c.unit === u).length);
-      const actCounts = ACTIVITIES.map(a => list.filter(c => c.activity === a).length);
-
-      if (chartByUnit) chartByUnit.destroy();
-      const ctxU = document.getElementById('chart-unit').getContext('2d');
-      chartByUnit = new Chart(ctxU, {
-        type: 'bar',
-        data: {
-          labels: UNITS,
-          datasets: [{
-            label: t('chartCasesLabel'),
-            data: unitCounts,
-            backgroundColor: '#00692B',
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-        }
-      });
-
-      if (chartByActivity) chartByActivity.destroy();
-      const ctxA = document.getElementById('chart-activity').getContext('2d');
-      chartByActivity = new Chart(ctxA, {
-        type: 'doughnut',
-        data: {
-          labels: ACTIVITIES.map(a => translateActivity(a)),
-          datasets: [{
-            data: actCounts,
-            backgroundColor: ['#00692B', '#DC2626', '#F59E0B', '#0284C7']
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
-        }
-      });
     }
 
     function exportDashboardExcel() {
-      const list = getFilteredDashboardCases().map(c => ({
-        'Thời gian': c.timeStr,
+      const cases = getFilteredCases().map(c => ({
+        'Thời gian': c.time,
         'Đơn vị': c.unit,
-        'Nơi tiếp nhận': c.place,
         'Hoạt động y tế': c.activity,
         'Họ và tên': c.name,
         'Giới tính': c.gender,
@@ -1591,885 +2181,67 @@
         'Chức danh': c.position,
         'Triệu chứng': c.symptoms,
         'Chẩn đoán': c.diagnosis,
-        'Chỉ định': c.indication,
-        'Người khám': c.doctor,
-        'Ghi chú': c.note
+        'Người khám': c.doctor
       }));
-      const ws = XLSX.utils.json_to_sheet(list);
+      const ws = XLSX.utils.json_to_sheet(cases);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'ThongKeYTe');
-      XLSX.writeFile(wb, `Thong_Ke_Y_Te_Snuol_${new Date().toISOString().slice(0,10)}.xlsx`);
-      showToast('Đã xuất file Excel thống kê chung!');
+      XLSX.writeFile(wb, 'ThongKe_YTe_Snuol.xlsx');
     }
 
-    // =====================================================================
-    // TAB 2-6: SỔ KHÁM CHỮA BỆNH (VP5, BP1, BP2, BP3, ERC)
-    // =====================================================================
-    function renderUnitLogbook(unit) {
-      const editable = canEdit(unit);
-      const container = document.getElementById('app-content');
-      container.innerHTML = `
-        <div class="space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-thaco flex items-center gap-2">
-                <i class="fa-solid fa-book-medical"></i>
-                ${t('tabLogPrefix')} ${unit}
-              </h2>
-              <p class="text-xs text-slate-500 mt-0.5">
-                ${t('unitLinkPrefix')} <strong>${t('unitLinkSub')} ${unit}</strong> ${t('unitLinkSuffix')}
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 no-print">
-              ${!editable ? `<span class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold flex items-center gap-1.5"><i class="fa-solid fa-lock"></i>${t('readOnlyBadge')}</span>` : ''}
-              ${editable ? `<button onclick="openCaseModal('${unit}')" class="px-4 py-2 rounded-xl bg-thaco text-white text-xs font-semibold hover:bg-thaco-dark flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-plus"></i><span>${t('btnAddCase')}</span></button>` : ''}
-              <button onclick="exportUnitExcel('${unit}')" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-file-excel"></i><span>Excel</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="p-3 border-b border-slate-200 flex flex-wrap gap-2 items-center no-print">
-              <input type="text" id="unit-search" oninput="renderUnitTable('${unit}')" placeholder="${t('searchPlaceholder')}" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-full sm:w-72 focus:border-thaco focus:outline-none" />
-              <select id="unit-act-filter" onchange="renderUnitTable('${unit}')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:border-thaco focus:outline-none">
-                <option value="ALL">${t('allActivities')}</option>
-                ${ACTIVITIES.map(a => `<option value="${a}">${translateActivity(a)}</option>`).join('')}
-              </select>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-50 text-slate-700 uppercase">
-                  <tr>
-                    <th class="px-3 py-2.5">${t('thTime')}</th>
-                    <th class="px-3 py-2.5">${t('thActivityShort')}</th>
-                    <th class="px-3 py-2.5">${t('thNameNsGt')}</th>
-                    <th class="px-3 py-2.5">${t('thSymptomsDiag')}</th>
-                    <th class="px-3 py-2.5">${t('thPrescribed')}</th>
-                    <th class="px-3 py-2.5">${t('thDoctor')}</th>
-                    <th class="px-3 py-2.5 text-center no-print">${t('thActions')}</th>
-                  </tr>
-                </thead>
-                <tbody id="unit-table-body" class="divide-y divide-slate-200"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
-      renderUnitTable(unit);
-    }
-
-    function renderUnitTable(unit) {
-      const editable = canEdit(unit);
-      const q = (document.getElementById('unit-search')?.value || '').toLowerCase();
-      const act = document.getElementById('unit-act-filter')?.value || 'ALL';
-      const rows = appState.cases
-        .filter(c => c.unit === unit)
-        .filter(c => act === 'ALL' || c.activity === act)
-        .filter(c => !q || `${c.name} ${c.diagnosis} ${c.symptoms} ${c.doctor}`.toLowerCase().includes(q))
-        .sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
-
-      const tbody = document.getElementById('unit-table-body');
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">${t('noCasesInUnit')} ${unit}.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(c => {
-        const medsText = (c.prescriptions || []).length
-          ? c.prescriptions.map(p => `<div class="text-[11px]">• <strong>${p.medName}</strong>: ${p.qty} ${p.unit}</div>`).join('')
-          : '<span class="text-slate-400">-</span>';
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5 whitespace-nowrap font-medium">${c.timeStr}</td>
-            <td class="px-3 py-2.5">
-              <span class="px-2 py-0.5 rounded-full font-semibold ${
-                c.activity === 'Cấp cứu' ? 'bg-red-100 text-red-700' :
-                c.activity === 'Sơ cứu' ? 'bg-amber-100 text-amber-700' :
-                c.activity === 'Xuất vật tư y tế' ? 'bg-sky-100 text-sky-700' :
-                'bg-emerald-100 text-emerald-700'
-              }">${translateActivity(c.activity)}</span>
-            </td>
-            <td class="px-3 py-2.5">
-              <div class="font-bold text-slate-900">${c.name}</div>
-              <div class="text-[11px] text-slate-500">${c.gender} • ${c.birthYear || '-'} • ${c.position || '-'}</div>
-            </td>
-            <td class="px-3 py-2.5 max-w-[240px]">
-              <div class="font-semibold text-slate-800">${c.diagnosis || '-'}</div>
-              <div class="text-[11px] text-slate-500">${c.symptoms || '-'}</div>
-            </td>
-            <td class="px-3 py-2.5">${medsText}</td>
-            <td class="px-3 py-2.5 text-slate-700">${c.doctor}</td>
-            <td class="px-3 py-2.5 text-center whitespace-nowrap no-print">
-              ${editable ? `
-                <button onclick="openCaseModal('${unit}', '${c.id}')" class="p-1.5 text-sky-600 hover:bg-sky-50 rounded-lg cursor-pointer" title="Sửa"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button onclick="deleteCase('${unit}', '${c.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg cursor-pointer" title="Xóa"><i class="fa-solid fa-trash"></i></button>
-              ` : '<span class="text-slate-300"><i class="fa-solid fa-lock"></i></span>'}
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function nowTimeStr() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-    }
-
-    function openCaseModal(unit, editId = '') {
-      document.getElementById('case-unit-code').value = unit;
-      document.getElementById('case-edit-id').value = editId;
-      document.getElementById('prescription-rows').innerHTML = '';
-
-      if (editId) {
-        const c = appState.cases.find(x => x.id === editId);
-        document.getElementById('modal-case-title').textContent = `Cập nhật ca khám (${unit})`;
-        document.getElementById('case-time').value = c.timeStr;
-        document.getElementById('case-place').value = c.place;
-        document.getElementById('case-activity').value = c.activity;
-        document.getElementById('case-name').value = c.name;
-        document.getElementById('case-gender').value = c.gender;
-        document.getElementById('case-birthyear').value = c.birthYear || '';
-        document.getElementById('case-position').value = c.position || '';
-        document.getElementById('case-dept').value = c.dept || '';
-        document.getElementById('case-symptoms').value = c.symptoms || '';
-        document.getElementById('case-diagnosis').value = c.diagnosis || '';
-        document.getElementById('case-indication').value = c.indication || '';
-        document.getElementById('case-note').value = c.note || '';
-        document.getElementById('case-doctor').value = c.doctor || '';
-        (c.prescriptions || []).forEach(p => addPrescriptionRow(p));
-      } else {
-        document.getElementById('modal-case-title').textContent = `Thêm ca khám mới (${unit})`;
-        document.getElementById('case-form').reset();
-        document.getElementById('case-unit-code').value = unit;
-        document.getElementById('case-edit-id').value = '';
-        document.getElementById('case-time').value = nowTimeStr();
-        document.getElementById('case-place').value = `Phòng y tế ${unit}`;
-        document.getElementById('case-dept').value = unit;
-        addPrescriptionRow();
-      }
-
-      styleCaseSelects();
-      const modal = document.getElementById('modal-case');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function styleCaseSelects() {
-      const actEl = document.getElementById('case-activity');
-      if (actEl) {
-        actEl.className = 'w-full px-3 py-2 rounded-lg border-2 font-semibold focus:outline-none transition-colors cursor-pointer';
-        if (actEl.value === 'Cấp cứu') {
-          actEl.classList.add('bg-red-50', 'text-red-700', 'border-red-400');
-        } else if (actEl.value === 'Sơ cứu') {
-          actEl.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-400');
-        } else if (actEl.value === 'Xuất vật tư y tế') {
-          actEl.classList.add('bg-sky-50', 'text-sky-700', 'border-sky-400');
-        } else {
-          actEl.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-400');
-        }
-      }
-
-      const genEl = document.getElementById('case-gender');
-      if (genEl) {
-        genEl.className = 'w-full px-3 py-2 rounded-lg border-2 font-semibold focus:outline-none transition-colors cursor-pointer';
-        if (genEl.value === 'Nữ') {
-          genEl.classList.add('bg-pink-50', 'text-pink-700', 'border-pink-400');
-        } else {
-          genEl.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-400');
-        }
-      }
-    }
-
-    function closeCaseModal() {
-      const modal = document.getElementById('modal-case');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function addPrescriptionRow(preset = null) {
-      const tbody = document.getElementById('prescription-rows');
-      const unit = document.getElementById('case-unit-code').value || 'VP5';
-      const rowId = 'rx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-      const listId = 'dl-' + rowId;
-
-      // Build datalist options from unit sub-warehouse medicines
-      const stockMap = {};
-      appState.medicines.forEach(m => {
-        stockMap[m.code] = getCurrentStockQty(unit, m.code);
-      });
-
-      const medDisplay = preset ? `${preset.medCode} - ${preset.medName}` : '';
-      const initCode = preset ? preset.medCode : '';
-      const initUnit = preset ? preset.unit : '-';
-      const initStock = preset ? (stockMap[preset.medCode] ?? 0) : '-';
-
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-slate-50';
-      tr.innerHTML = `
-        <td class="px-2 py-2 text-center font-bold row-stt">1</td>
-        <td class="px-2 py-2">
-          <input type="hidden" class="med-select" value="${initCode}" />
-          <input type="text" list="${listId}" value="${medDisplay}" oninput="onInputMedRow(this, '${unit}')" placeholder="${currentLang === 'km' ? 'វាយកូដ ឬឈ្មោះឱសថ (ឧ: TH001)' : 'Gõ mã hoặc tên thuốc (VD: TH001)'}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none text-xs" />
-          <datalist id="${listId}">
-            ${appState.medicines.map(m => `<option value="${m.code} - ${m.name} (${currentLang === 'km' ? 'ស្តុក' : 'Tồn'}: ${stockMap[m.code]})"></option>`).join('')}
-          </datalist>
-        </td>
-        <td class="px-2 py-2 text-center med-unit font-medium text-slate-600">${initUnit}</td>
-        <td class="px-2 py-2 text-center med-stock font-bold ${initStock === '-' ? 'text-slate-400' : (initStock > 0 ? 'text-thaco' : 'text-red-600')}">${initStock}</td>
-        <td class="px-2 py-2">
-          <input type="number" min="1" value="${preset ? preset.qty : 1}" class="med-qty w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center focus:border-thaco focus:outline-none" />
-        </td>
-        <td class="px-2 py-2">
-          <input type="text" value="${preset ? (preset.usage || '') : ''}" placeholder="${currentLang === 'km' ? 'លេបក្រោយបាយ' : 'Uống sau ăn'}" class="med-usage w-full px-2 py-1.5 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
-        </td>
-        <td class="px-2 py-2">
-          <input type="text" value="${preset ? (preset.dose || '') : ''}" placeholder="${currentLang === 'km' ? '១គ្រាប់ x ២ដង/ថ្ងៃ' : '1 viên x 2 lần/ngày'}" class="med-dose w-full px-2 py-1.5 rounded-lg border border-slate-300 focus:border-thaco focus:outline-none" />
-        </td>
-        <td class="px-2 py-2 text-center">
-          <button type="button" onclick="this.closest('tr').remove(); renumberPrescriptionRows();" class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer" title="Xóa">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-      renumberPrescriptionRows();
-    }
-
-    function onInputMedRow(inputEl, unit) {
-      const tr = inputEl.closest('tr');
-      const val = (inputEl.value || '').trim();
-      const hiddenEl = tr.querySelector('.med-select');
-      const unitEl = tr.querySelector('.med-unit');
-      const stockEl = tr.querySelector('.med-stock');
-
-      // Match by code prefix (e.g. "TH001 - ...") or exact code/name
-      const codePart = val.split(' - ')[0].trim().toUpperCase();
-      const med = appState.medicines.find(m =>
-        m.code.toUpperCase() === codePart || m.name.toLowerCase() === val.toLowerCase()
-      );
-
-      if (med) {
-        const avail = getCurrentStockQty(unit, med.code);
-        hiddenEl.value = med.code;
-        unitEl.textContent = med.unit;
-        stockEl.textContent = avail;
-        stockEl.className = `px-2 py-2 text-center med-stock font-bold ${avail > 0 ? 'text-thaco' : 'text-red-600'}`;
-      } else {
-        hiddenEl.value = '';
-        unitEl.textContent = '-';
-        stockEl.textContent = '-';
-        stockEl.className = 'px-2 py-2 text-center med-stock font-bold text-slate-400';
-      }
-    }
-
-    function renumberPrescriptionRows() {
-      document.querySelectorAll('#prescription-rows .row-stt').forEach((el, i) => el.textContent = i + 1);
-    }
-
-    function handleCaseSubmit(e) {
-      e.preventDefault();
-      const unit = document.getElementById('case-unit-code').value;
-      const editId = document.getElementById('case-edit-id').value;
-      const prescriptions = [];
-      let stockError = null;
-
-      // Aggregate requested qty per medCode for validation
-      const requestedMap = {};
-      document.querySelectorAll('#prescription-rows tr').forEach(tr => {
-        const medCode = tr.querySelector('.med-select').value;
-        if (!medCode) return;
-        const qty = Number(tr.querySelector('.med-qty').value) || 0;
-        const usage = tr.querySelector('.med-usage').value.trim();
-        const dose = tr.querySelector('.med-dose').value.trim();
-        const med = appState.medicines.find(m => m.code === medCode);
-        if (qty <= 0) {
-          stockError = `Số lượng xuất của "${med.name}" phải lớn hơn 0.`;
-          return;
-        }
-        requestedMap[medCode] = (requestedMap[medCode] || 0) + qty;
-        prescriptions.push({ medCode, medName: med.name, unit: med.unit, qty, usage, dose });
-      });
-
-      if (stockError) {
-        showToast(stockError, 'error');
-        return;
-      }
-
-      // Only validate stock deduction for new cases (keeps demo simple & reliable)
-      if (!editId) {
-        for (const [code, reqQty] of Object.entries(requestedMap)) {
-          const avail = getCurrentStockQty(unit, code);
-          if (reqQty > avail) {
-            const med = appState.medicines.find(m => m.code === code);
-            showToast(`Không đủ tồn kho tại ${unit}! "${med.name}" chỉ còn ${avail} ${med.unit}, không thể xuất ${reqQty}.`, 'error');
-            return;
-          }
-        }
-      }
-
-      const newCase = {
-        id: editId || 'C' + Date.now(),
-        unit,
-        timeStr: document.getElementById('case-time').value.trim(),
-        isoDate: new Date().toISOString(),
-        place: document.getElementById('case-place').value.trim(),
-        activity: document.getElementById('case-activity').value,
-        name: document.getElementById('case-name').value.trim(),
-        gender: document.getElementById('case-gender').value,
-        birthYear: Number(document.getElementById('case-birthyear').value) || '',
-        position: document.getElementById('case-position').value.trim(),
-        dept: document.getElementById('case-dept').value.trim(),
-        symptoms: document.getElementById('case-symptoms').value.trim(),
-        diagnosis: document.getElementById('case-diagnosis').value.trim(),
-        indication: document.getElementById('case-indication').value.trim(),
-        note: document.getElementById('case-note').value.trim(),
-        doctor: document.getElementById('case-doctor').value.trim(),
-        prescriptions
-      };
-
-      if (editId) {
-        const idx = appState.cases.findIndex(x => x.id === editId);
-        if (idx !== -1) appState.cases[idx] = { ...appState.cases[idx], ...newCase };
-        showToast('Đã cập nhật thông tin ca khám!');
-      } else {
-        appState.cases.push(newCase);
-        // Auto-deduct from unit sub-warehouse
-        const today = new Date().toISOString().slice(0, 10);
-        prescriptions.forEach(p => {
-          appState.transactions.push({
-            id: 'T' + Date.now() + Math.random().toString(36).slice(2, 5),
-            date: today,
-            type: 'OUT',
-            from: unit,
-            to: 'PATIENT',
-            medCode: p.medCode,
-            qty: p.qty,
-            note: `Đơn thuốc ${newCase.name} (${newCase.id})`
-          });
-        });
-        showToast(`Đã lưu ca khám và trừ tồn kho tại Kho phụ ${unit}!`);
-      }
-
-      saveState();
-      closeCaseModal();
-      renderUnitTable(unit);
-    }
-
-    function deleteCase(unit, id) {
-      appState.cases = appState.cases.filter(c => c.id !== id);
-      saveState();
-      renderUnitTable(unit);
-      showToast('Đã xóa ca khám!', 'warning');
-    }
-
-    function exportUnitExcel(unit) {
-      const list = appState.cases.filter(c => c.unit === unit).map(c => ({
-        'Thời gian': c.timeStr,
-        'Nơi tiếp nhận': c.place,
+    function exportUnitExcel(unitCode) {
+      const rows = state.cases.filter(c => c.unit === unitCode).map(c => ({
+        'Thời gian': c.time,
         'Hoạt động': c.activity,
-        'Họ tên': c.name,
+        'Họ và tên': c.name,
         'Giới tính': c.gender,
         'Năm sinh': c.birthYear,
-        'Chức danh': c.position,
         'Triệu chứng': c.symptoms,
         'Chẩn đoán': c.diagnosis,
-        'Chỉ định': c.indication,
-        'Người khám': c.doctor,
-        'Ghi chú': c.note
-      }));
-      const ws = XLSX.utils.json_to_sheet(list);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, `SoKham_${unit}`);
-      XLSX.writeFile(wb, `So_Kham_Benh_${unit}_${new Date().toISOString().slice(0,10)}.xlsx`);
-      showToast(`Đã xuất Excel sổ khám ${unit}!`);
-    }
-
-    // =====================================================================
-    // TAB 7: KHO THUỐC & VẬT TƯ Y TẾ (6 SUB-TABS)
-    // =====================================================================
-    function renderWarehouse() {
-      const subTabs = [
-        { id: 'overview', label: t('whOverview'), icon: 'fa-chart-line' },
-        { id: 'catalog', label: t('whCatalog'), icon: 'fa-pills' },
-        { id: 'import', label: t('whImportTransfer'), icon: 'fa-right-left' },
-        { id: 'mainReport', label: t('whMainReport'), icon: 'fa-warehouse' },
-        { id: 'subReport', label: t('whSubReport'), icon: 'fa-clinic-medical' },
-        { id: 'alerts', label: t('whAlerts'), icon: 'fa-triangle-exclamation' }
-      ];
-      const editable = canEdit('WAREHOUSE');
-
-      document.getElementById('app-content').innerHTML = `
-        <div class="space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-2 flex flex-wrap items-center justify-between gap-2 no-print">
-            <div class="flex flex-wrap gap-1">
-              ${subTabs.map(st => `
-                <button onclick="activeWhSubTab='${st.id}'; renderWarehouse();" class="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition ${
-                  activeWhSubTab === st.id ? 'bg-thaco text-white shadow-xs' : 'text-slate-700 hover:bg-slate-100'
-                }">
-                  <i class="fa-solid ${st.icon}"></i>
-                  <span>${st.label}</span>
-                </button>
-              `).join('')}
-            </div>
-            ${!editable ? `<span class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-lock mr-1"></i>${t('readOnlyBadge')}</span>` : ''}
-          </div>
-          <div id="wh-sub-content"></div>
-        </div>
-      `;
-
-      if (activeWhSubTab === 'overview') renderWhOverview();
-      else if (activeWhSubTab === 'catalog') renderWhCatalog();
-      else if (activeWhSubTab === 'import') renderWhImportTransfer();
-      else if (activeWhSubTab === 'mainReport') renderWhStockReport('MAIN');
-      else if (activeWhSubTab === 'subReport') renderWhStockReport(selectedSubWh, true);
-      else if (activeWhSubTab === 'alerts') renderWhAlerts();
-    }
-
-    function getAlertsList() {
-      const alerts = [];
-      const today = new Date();
-      const soonLimit = new Date();
-      soonLimit.setDate(today.getDate() + 90);
-      const warehouses = ['MAIN', ...UNITS];
-
-      warehouses.forEach(wh => {
-        const rows = getStockSummary(wh);
-        rows.forEach(r => {
-          const expDate = new Date(r.expiry);
-          const isExpired = expDate < today;
-          const isSoon = !isExpired && expDate <= soonLimit;
-          const isOut = r.closing <= 0;
-          const isLow = r.closing > 0 && r.closing <= r.minStock;
-          if (isExpired || isSoon || isOut || isLow) {
-            let statusKey = 'stLowStock';
-            let level = 'yellow';
-            if (isExpired) { statusKey = 'stExpired'; level = 'red'; }
-            else if (isOut) { statusKey = 'stOutOfStock'; level = 'red'; }
-            else if (isSoon) { statusKey = 'stExpiringSoon'; level = 'yellow'; }
-            alerts.push({ ...r, wh, statusKey, level });
-          }
-        });
-      });
-      return alerts;
-    }
-
-    function renderWhOverview() {
-      const mainRows = getStockSummary('MAIN');
-      const mainTotalQty = mainRows.reduce((s, r) => s + r.closing, 0);
-      const alerts = getAlertsList();
-      const redCount = alerts.filter(a => a.level === 'red').length;
-      const yellowCount = alerts.filter(a => a.level === 'yellow').length;
-
-      document.getElementById('wh-sub-content').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <p class="text-xs text-slate-500 font-medium">${t('whKpiTotalCat')}</p>
-            <p class="text-2xl font-bold text-slate-900 mt-1">${appState.medicines.length}</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <p class="text-xs text-slate-500 font-medium">${t('whKpiMainStock')}</p>
-            <p class="text-2xl font-bold text-thaco mt-1">${mainTotalQty.toLocaleString()}</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <p class="text-xs text-slate-500 font-medium">${t('whKpiRedAlert')}</p>
-            <p class="text-2xl font-bold text-red-600 mt-1">${redCount}</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <p class="text-xs text-slate-500 font-medium">${t('whKpiYellowAlert')}</p>
-            <p class="text-2xl font-bold text-amber-600 mt-1">${yellowCount}</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">${t('whStockByUnitTitle')}</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            ${['MAIN', ...UNITS].map(wh => {
-              const total = getStockSummary(wh).reduce((s, r) => s + r.closing, 0);
-              return `
-                <div class="p-3 rounded-xl border ${wh === 'MAIN' ? 'bg-thaco-light border-thaco-border' : 'bg-slate-50 border-slate-200'} text-center">
-                  <div class="text-xs font-bold ${wh === 'MAIN' ? 'text-thaco' : 'text-slate-600'}">${wh === 'MAIN' ? t('whMainName') : `${t('whSubPrefix')} ${wh}`}</div>
-                  <div class="text-xl font-bold text-slate-900 mt-1">${total.toLocaleString()}</div>
-                  <div class="text-[11px] text-slate-500">${t('whStockUnitLabel')}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderWhCatalog() {
-      const editable = canEdit('WAREHOUSE');
-      document.getElementById('wh-sub-content').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-800">${t('whCatTitle')}</h3>
-            ${editable ? `<button onclick="openMedModal()" class="px-3.5 py-2 rounded-xl bg-thaco text-white text-xs font-semibold hover:bg-thaco-dark cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>${t('whBtnAddMed')}</button>` : ''}
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-700 uppercase">
-                <tr>
-                  <th class="px-3 py-2.5">${t('thMedCode')}</th>
-                  <th class="px-3 py-2.5">${t('thMedName')}</th>
-                  <th class="px-3 py-2.5">${t('thIngredient')}</th>
-                  <th class="px-3 py-2.5">${t('thMedUnit')}</th>
-                  <th class="px-3 py-2.5">${t('thStrength')}</th>
-                  <th class="px-3 py-2.5">${t('thEffect')}</th>
-                  <th class="px-3 py-2.5">${t('thExpiry')}</th>
-                  <th class="px-3 py-2.5 text-center">${t('thMinStock')}</th>
-                  <th class="px-3 py-2.5 text-center no-print">${t('thActions')}</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                ${appState.medicines.map(m => `
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2.5 font-bold text-thaco">${m.code}</td>
-                    <td class="px-3 py-2.5 font-semibold text-slate-900">${m.name}</td>
-                    <td class="px-3 py-2.5">${m.ingredient || '-'}</td>
-                    <td class="px-3 py-2.5">${m.unit}</td>
-                    <td class="px-3 py-2.5">${m.strength || '-'}</td>
-                    <td class="px-3 py-2.5 max-w-[200px]">${m.effect || '-'}</td>
-                    <td class="px-3 py-2.5 whitespace-nowrap">${m.expiry}</td>
-                    <td class="px-3 py-2.5 text-center font-semibold">${m.minStock}</td>
-                    <td class="px-3 py-2.5 text-center no-print">
-                      ${editable ? `
-                        <button onclick="openMedModal('${m.code}')" class="p-1.5 text-sky-600 hover:bg-sky-50 rounded cursor-pointer"><i class="fa-solid fa-pen-to-square"></i></button>
-                      ` : '<i class="fa-solid fa-lock text-slate-300"></i>'}
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    function openMedModal(editCode = '') {
-      document.getElementById('med-form').reset();
-      if (editCode) {
-        const m = appState.medicines.find(x => x.code === editCode);
-        document.getElementById('med-edit-mode').value = 'edit';
-        document.getElementById('modal-med-title').textContent = `Cập nhật thuốc: ${m.code}`;
-        document.getElementById('med-code').value = m.code;
-        document.getElementById('med-code').readOnly = true;
-        document.getElementById('med-name').value = m.name;
-        document.getElementById('med-ingredient').value = m.ingredient;
-        document.getElementById('med-unit').value = m.unit;
-        document.getElementById('med-strength').value = m.strength;
-        document.getElementById('med-expiry').value = m.expiry;
-        document.getElementById('med-effect').value = m.effect;
-        document.getElementById('med-min-stock').value = m.minStock;
-      } else {
-        document.getElementById('med-edit-mode').value = 'add';
-        document.getElementById('modal-med-title').textContent = 'Khai báo thuốc & vật tư y tế';
-        document.getElementById('med-code').readOnly = false;
-      }
-      const modal = document.getElementById('modal-med');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeMedModal() {
-      const modal = document.getElementById('modal-med');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function handleMedSubmit(e) {
-      e.preventDefault();
-      const mode = document.getElementById('med-edit-mode').value;
-      const code = document.getElementById('med-code').value.trim().toUpperCase();
-      const med = {
-        code,
-        name: document.getElementById('med-name').value.trim(),
-        ingredient: document.getElementById('med-ingredient').value.trim(),
-        unit: document.getElementById('med-unit').value.trim(),
-        strength: document.getElementById('med-strength').value.trim(),
-        expiry: document.getElementById('med-expiry').value,
-        effect: document.getElementById('med-effect').value.trim(),
-        minStock: Number(document.getElementById('med-min-stock').value) || 0
-      };
-      if (mode === 'edit') {
-        const idx = appState.medicines.findIndex(x => x.code === code);
-        if (idx !== -1) appState.medicines[idx] = med;
-        showToast('Đã cập nhật danh mục thuốc!');
-      } else {
-        if (appState.medicines.some(x => x.code === code)) {
-          showToast('Mã thuốc đã tồn tại!', 'error');
-          return;
-        }
-        appState.medicines.push(med);
-        showToast('Đã thêm thuốc mới vào danh mục!');
-      }
-      saveState();
-      closeMedModal();
-      renderWhCatalog();
-    }
-
-    function renderWhImportTransfer() {
-      const editable = canEdit('WAREHOUSE');
-      const medOpts = appState.medicines.map(m =>
-        `<option value="${m.code}">${m.code} - ${m.name} (${m.unit})</option>`
-      ).join('');
-      const mainStockOpts = appState.medicines.map(m => {
-        const q = getCurrentStockQty('MAIN', m.code);
-        return `<option value="${m.code}">${m.code} - ${m.name} (${t('whMainStockLabel')}: ${q})</option>`;
-      }).join('');
-
-      document.getElementById('wh-sub-content').innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Import to MAIN -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-bold text-thaco"><i class="fa-solid fa-box-archive mr-1"></i> ${t('whImpTitle')}</h3>
-              <button onclick="downloadImportTemplate()" class="text-xs font-semibold text-thaco hover:underline cursor-pointer">
-                <i class="fa-solid fa-download mr-1"></i>${t('whBtnTemplate')}
-              </button>
-            </div>
-            <form onsubmit="handleImportMain(event)" class="space-y-3 text-xs">
-              <div>
-                <label class="block font-semibold mb-1">${t('lblChooseMed')}</label>
-                <select id="imp-med" required class="w-full px-3 py-2 rounded-lg border border-slate-300">${medOpts}</select>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block font-semibold mb-1">${t('lblImpQty')}</label>
-                  <input type="number" id="imp-qty" min="1" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block font-semibold mb-1">${t('lblImpDate')}</label>
-                  <input type="date" id="imp-date" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-                </div>
-              </div>
-              <div>
-                <label class="block font-semibold mb-1">${t('lblImpNote')}</label>
-                <input type="text" id="imp-note" placeholder="${t('phImpNote')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-              </div>
-              <button type="submit" ${!editable ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-thaco text-white font-semibold hover:bg-thaco-dark disabled:opacity-40 cursor-pointer">
-                ${t('btnConfirmImp')}
-              </button>
-            </form>
-          </div>
-
-          <!-- Transfer MAIN -> SUB -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
-            <h3 class="text-sm font-bold text-sky-700 mb-3"><i class="fa-solid fa-truck-arrow-right mr-1"></i> ${t('whTrTitle')}</h3>
-            <form onsubmit="handleTransfer(event)" class="space-y-3 text-xs">
-              <div>
-                <label class="block font-semibold mb-1">${t('lblChooseMed')}</label>
-                <select id="tr-med" required class="w-full px-3 py-2 rounded-lg border border-slate-300">${mainStockOpts}</select>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block font-semibold mb-1">${t('lblSubWhRec')}</label>
-                  <select id="tr-to" required class="w-full px-3 py-2 rounded-lg border border-slate-300">
-                    ${UNITS.map(u => `<option value="${u}">${t('whSubLabelShort')} ${u}</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block font-semibold mb-1">${t('lblTrQty')}</label>
-                  <input type="number" id="tr-qty" min="1" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-                </div>
-              </div>
-              <div>
-                <label class="block font-semibold mb-1">${t('lblTrNote')}</label>
-                <input type="text" id="tr-note" placeholder="${t('phTrNote')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
-              </div>
-              <button type="submit" ${!editable ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-sky-600 text-white font-semibold hover:bg-sky-700 disabled:opacity-40 cursor-pointer">
-                ${t('btnConfirmTr')}
-              </button>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    function handleImportMain(e) {
-      e.preventDefault();
-      const medCode = document.getElementById('imp-med').value;
-      const qty = Number(document.getElementById('imp-qty').value);
-      const date = document.getElementById('imp-date').value;
-      const note = document.getElementById('imp-note').value.trim();
-      appState.transactions.push({
-        id: 'T' + Date.now(), date, type: 'IN', from: 'NCC', to: 'MAIN', medCode, qty, note
-      });
-      saveState();
-      showToast(`Đã nhập ${qty} vào Kho tổng!`);
-      renderWhImportTransfer();
-    }
-
-    function handleTransfer(e) {
-      e.preventDefault();
-      const medCode = document.getElementById('tr-med').value;
-      const to = document.getElementById('tr-to').value;
-      const qty = Number(document.getElementById('tr-qty').value);
-      const note = document.getElementById('tr-note').value.trim();
-      const avail = getCurrentStockQty('MAIN', medCode);
-      if (qty > avail) {
-        showToast(`Kho tổng chỉ còn ${avail}, không thể điều chuyển ${qty}!`, 'error');
-        return;
-      }
-      appState.transactions.push({
-        id: 'T' + Date.now(), date: new Date().toISOString().slice(0, 10), type: 'TRANSFER', from: 'MAIN', to, medCode, qty, note
-      });
-      saveState();
-      showToast(`Đã điều chuyển ${qty} từ Kho tổng đến Kho ${to}!`);
-      renderWhImportTransfer();
-    }
-
-    function downloadImportTemplate() {
-      const sample = appState.medicines.slice(0, 3).map(m => ({
-        'Mã thuốc': m.code,
-        'Tên thuốc': m.name,
-        'Đơn vị tính': m.unit,
-        'Số lượng nhập': 100,
-        'Ngày nhập (YYYY-MM-DD)': new Date().toISOString().slice(0, 10),
-        'Ghi chú': 'Mẫu nhập kho'
-      }));
-      const ws = XLSX.utils.json_to_sheet(sample);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'MauNhapKho');
-      XLSX.writeFile(wb, 'File_Mau_Nhap_Kho_Y_Te_Snuol.xlsx');
-      showToast('Đã tải file Excel mẫu nhập kho!');
-    }
-
-    function renderWhStockReport(whKey, isSub = false) {
-      const rows = getStockSummary(whKey);
-      document.getElementById('wh-sub-content').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <h3 class="text-sm font-bold text-slate-800">
-                ${isSub ? `${t('whSubReportTitle')} ${whKey}` : t('whMainReportTitle')}
-              </h3>
-              ${isSub ? `
-                <select onchange="selectedSubWh=this.value; renderWhStockReport(this.value, true);" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">
-                  ${UNITS.map(u => `<option value="${u}" ${u === whKey ? 'selected' : ''}>${t('whSubOptionPrefix')} ${u}</option>`).join('')}
-                </select>
-              ` : ''}
-            </div>
-            <div class="flex gap-2 no-print">
-              <button onclick="exportStockExcel('${whKey}')" class="px-3 py-1.5 rounded-lg bg-thaco text-white text-xs font-semibold hover:bg-thaco-dark cursor-pointer">
-                <i class="fa-solid fa-file-excel mr-1"></i>${t('btnExportExcelShort')}
-              </button>
-              <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">
-                <i class="fa-solid fa-file-pdf mr-1"></i>${t('btnExportPdfShort')}
-              </button>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-700 uppercase">
-                <tr>
-                  <th class="px-3 py-2.5">${t('thMedCode')}</th>
-                  <th class="px-3 py-2.5">${t('thMedName')}</th>
-                  <th class="px-3 py-2.5">${t('thMedUnitFull')}</th>
-                  <th class="px-3 py-2.5 text-right">${t('thOpening')}</th>
-                  <th class="px-3 py-2.5 text-right">${t('thTotalIn')}</th>
-                  <th class="px-3 py-2.5 text-right">${t('thTotalOut')}</th>
-                  <th class="px-3 py-2.5 text-right">${t('thClosing')}</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                ${rows.map(r => `
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2.5 font-bold text-thaco">${r.code}</td>
-                    <td class="px-3 py-2.5 font-semibold text-slate-900">${r.name}</td>
-                    <td class="px-3 py-2.5">${r.unit}</td>
-                    <td class="px-3 py-2.5 text-right">${r.opening}</td>
-                    <td class="px-3 py-2.5 text-right text-emerald-700 font-medium">${r.totalIn}</td>
-                    <td class="px-3 py-2.5 text-right text-red-600 font-medium">${r.totalOut}</td>
-                    <td class="px-3 py-2.5 text-right font-bold ${r.closing <= r.minStock ? 'text-amber-600' : 'text-slate-900'}">${r.closing}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    function exportStockExcel(whKey) {
-      const rows = getStockSummary(whKey).map(r => ({
-        'Mã thuốc': r.code,
-        'Tên thuốc': r.name,
-        'Đơn vị tính': r.unit,
-        'Tồn đầu kỳ': r.opening,
-        'Tổng nhập': r.totalIn,
-        'Tổng xuất': r.totalOut,
-        'Tồn cuối kỳ': r.closing
+        'Đơn thuốc': (c.prescription || []).map(p => `${p.name} (${p.qty} ${p.unit})`).join('; '),
+        'Người khám': c.doctor
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, `XNT_${whKey}`);
-      XLSX.writeFile(wb, `Xuat_Nhap_Ton_${whKey}_${new Date().toISOString().slice(0,10)}.xlsx`);
-      showToast(`Đã xuất Excel bảng tồn kho ${whKey}!`);
+      XLSX.utils.book_append_sheet(wb, ws, `SoKCB_${unitCode}`);
+      XLSX.writeFile(wb, `SoKCB_${unitCode}_Snuol.xlsx`);
     }
 
-    function renderWhAlerts() {
-      const alerts = getAlertsList();
-      document.getElementById('wh-sub-content').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1.5"></i>${t('whAlertsTitle')}</h3>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600">${alerts.length} ${t('badgeAlerts')}</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-700 uppercase">
-                <tr>
-                  <th class="px-3 py-2.5">${t('thMedCode')}</th>
-                  <th class="px-3 py-2.5">${t('thMedName')}</th>
-                  <th class="px-3 py-2.5">${t('thMedUnit')}</th>
-                  <th class="px-3 py-2.5">${t('thWarehouse')}</th>
-                  <th class="px-3 py-2.5">${t('thExpiry')}</th>
-                  <th class="px-3 py-2.5 text-right">${t('thClosing')}</th>
-                  <th class="px-3 py-2.5 text-right">${t('thMinThreshold')}</th>
-                  <th class="px-3 py-2.5 text-center">${t('thAlertStatus')}</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                ${alerts.length === 0 ? `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">${t('noAlerts')}</td></tr>` :
-                  alerts.map(a => `
-                    <tr class="hover:bg-slate-50">
-                      <td class="px-3 py-2.5 font-bold text-slate-800">${a.code}</td>
-                      <td class="px-3 py-2.5 font-semibold">${a.name}</td>
-                      <td class="px-3 py-2.5">${a.unit}</td>
-                      <td class="px-3 py-2.5 font-semibold">${a.wh === 'MAIN' ? t('whMainLabelShort') : `${t('whSubLabelShort')} ${a.wh}`}</td>
-                      <td class="px-3 py-2.5">${a.expiry}</td>
-                      <td class="px-3 py-2.5 text-right font-bold">${a.closing}</td>
-                      <td class="px-3 py-2.5 text-right">${a.minStock}</td>
-                      <td class="px-3 py-2.5 text-center">
-                        <span class="px-2.5 py-0.5 rounded-full font-bold ${
-                          a.level === 'red' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
-                        }">${t(a.statusKey)}</span>
-                      </td>
-                    </tr>
-                  `).join('')
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
+    function exportStockExcel(whKey) {
+      const rows = state.medications.map(m => {
+        const rec = ensureInvRecord(whKey, m.code);
+        const close = Math.max(0, (rec.open || 0) + (rec.inQty || 0) - (rec.outQty || 0));
+        return {
+          'Mã thuốc': m.code,
+          'Tên thuốc': m.name,
+          'ĐVT': m.unit,
+          'Tồn đầu kỳ': rec.open || 0,
+          'Tổng nhập': rec.inQty || 0,
+          'Tổng xuất': rec.outQty || 0,
+          'Tồn cuối kỳ': close
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `TonKho_${whKey}`);
+      XLSX.writeFile(wb, `XuatNhapTon_${whKey}_Snuol.xlsx`);
     }
 
-    // Initialize Application
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      renderAccountSwitcher();
-      applyStaticI18n();
-      renderTabs();
-      renderActiveTab();
-      if (appState.isLoggedIn) {
-        document.getElementById('login-screen').classList.add('hidden');
-      } else {
-        document.getElementById('login-screen').classList.remove('hidden');
-      }
-    });
+    function downloadExcelTemplate() {
+      const rows = state.medications.map(m => ({
+        'Mã thuốc': m.code,
+        'Tên thuốc': m.name,
+        'ĐVT': m.unit,
+        'Số lượng nhập': 0,
+        'Ghi chú': ''
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'MauNhapKho');
+      XLSX.writeFile(wb, 'FileMau_NhapKho_Snuol.xlsx');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderApp);
   </script>
 </body>
 </html>
