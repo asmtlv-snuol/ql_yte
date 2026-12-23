@@ -294,7 +294,40 @@
         colCategory: 'Phân loại',
         colStatus: 'Tình trạng',
         btnSaveTool: 'Lưu CCDC',
-        btnCancel: 'Hủy'
+        btnCancel: 'Hủy',
+        // Bổ sung dịch đầy đủ các mục còn sót
+        kpiMainStock: 'Tổng tồn Kho tổng',
+        kpiSubStock: 'Tổng tồn các Kho phụ',
+        kpiLowMain: 'Mã tồn ít ở Kho tổng',
+        whAllSummaryTitle: 'Tổng hợp tồn kho toàn khu liên hợp',
+        alertExpiryTitle: '⏳ Thuốc sắp hết hạn / Đã hết hạn (≤ 60 ngày)',
+        alertLowTitle: '📉 Cảnh báo tồn kho ít (≤ Ngưỡng tối thiểu)',
+        colExpiry: 'HSD',
+        colWarehouse: 'Kho',
+        colCurrentStock: 'Tồn hiện tại',
+        colThreshold: 'Ngưỡng',
+        actInitial: 'Khám chữa bệnh ban đầu',
+        actFirstAid: 'Sơ cứu',
+        actEmergency: 'Cấp cứu',
+        actSupply: 'Xuất vật tư y tế',
+        genderMale: 'Nam',
+        genderFemale: 'Nữ',
+        nextCodeLabel: 'Mã tiếp theo',
+        catFurniture: 'Nội thất (Bàn, ghế, giường, tủ)',
+        catDevice: 'Thiết bị y tế (Máy đo HA, nhiệt kế, tai nghe...)',
+        catOther: 'Dụng cụ khác',
+        btnExportExcelShort: '📥 Xuất Excel',
+        itemTotalMeds: 'Tổng danh mục thuốc & vật tư',
+        itemMainStock: 'Tổng tồn Kho tổng khu liên hợp',
+        itemSubStock: 'Tổng tồn các Kho phụ',
+        itemCasePrefix: 'Lượt khám / cấp phát',
+        itemTotalTools: 'Tổng số lượng Công cụ dụng cụ Y tế',
+        itemTotalUsers: 'Tổng tài khoản hệ thống',
+        unitCode: 'Mã',
+        unitUnit: 'Đơn vị',
+        unitTurn: 'Lượt',
+        unitPiece: 'Cái',
+        unitAccount: 'Tài khoản'
       },
       km: {
         lblLoginId: 'អត្តសញ្ញាណចូល (ID) *',
@@ -383,7 +416,40 @@
         colCategory: 'ប្រភេទ',
         colStatus: 'ស្ថានភាព',
         btnSaveTool: 'រក្សាទុកឧបករណ៍',
-        btnCancel: 'បោះបង់'
+        btnCancel: 'បោះបង់',
+        // Bổ sung dịch đầy đủ các mục còn sót (Khmer)
+        kpiMainStock: 'ស្តុកឃ្លាំងធំសរុប',
+        kpiSubStock: 'ស្តុកឃ្លាំងរងសរុប',
+        kpiLowMain: 'ឱសថស្តុកតិចនៅឃ្លាំងធំ',
+        whAllSummaryTitle: 'សង្ខេបស្តុកទូទាំងកសិដ្ឋាន',
+        alertExpiryTitle: '⏳ ឱសថជិតផុតកំណត់ / ផុតកំណត់ (≤ 60 ថ្ងៃ)',
+        alertLowTitle: '📉 ការព្រមានស្តុកតិច (≤ កម្រិតអប្បបរមា)',
+        colExpiry: 'កាលបរិច្ឆេទផុតកំណត់',
+        colWarehouse: 'ឃ្លាំង',
+        colCurrentStock: 'ស្តុកបច្ចុប្បន្ន',
+        colThreshold: 'កម្រិត',
+        actInitial: 'ពិនិត្យព្យាបាលដំបូង',
+        actFirstAid: 'សង្គ្រោះបឋម',
+        actEmergency: 'សង្គ្រោះបន្ទាន់',
+        actSupply: 'បញ្ចេញសម្ភារៈពេទ្យ',
+        genderMale: 'ប្រុស',
+        genderFemale: 'ស្រី',
+        nextCodeLabel: 'កូដបន្ទាប់',
+        catFurniture: 'គ្រឿងសង្ហារិម (តុ កៅអី គ្រែ ទូ)',
+        catDevice: 'ឧបករណ៍ពេទ្យ (ម៉ាស៊ីនវាស់សម្ពាធឈាម ទែម៉ូម៉ែត្រ...)',
+        catOther: 'ឧបករណ៍ផ្សេងៗ',
+        btnExportExcelShort: '📥 នាំចេញ Excel',
+        itemTotalMeds: 'បញ្ជីឱសថ និងសម្ភារៈសរុប',
+        itemMainStock: 'ស្តុកឃ្លាំងធំកសិដ្ឋានសរុប',
+        itemSubStock: 'ស្តុកឃ្លាំងរងសរុប',
+        itemCasePrefix: 'ចំនួនពិនិត្យ / បញ្ចេញ',
+        itemTotalTools: 'ចំនួនឧបករណ៍ពេទ្យសរុប',
+        itemTotalUsers: 'គណនីប្រព័ន្ធសរុប',
+        unitCode: 'កូដ',
+        unitUnit: 'ឯកតា',
+        unitTurn: 'ដង',
+        unitPiece: 'គ្រឿង',
+        unitAccount: 'គណនី'
       }
     };
 
@@ -575,12 +641,12 @@
       const totalSubStock = state.medicines.reduce((s, m) => s + UNITS.reduce((us, u) => us + getStock(u, m.code), 0), 0);
 
       const summaryItems = [
-        { name: 'Tổng danh mục thuốc & vật tư', value: totalMeds, unit: 'Mã' },
-        { name: 'Tổng tồn Kho tổng khu liên hợp', value: totalMainStock, unit: 'Đơn vị' },
-        { name: 'Tổng tồn các Kho phụ', value: totalSubStock, unit: 'Đơn vị' },
-        ...UNITS.map(u => ({ name: `Lượt khám / cấp phát ${u}`, value: (state.cases[u] || []).length, unit: 'Lượt' })),
-        { name: 'Tổng số lượng Công cụ dụng cụ Y tế', value: totalTools, unit: 'Cái' },
-        { name: 'Tổng tài khoản hệ thống', value: state.users.length, unit: 'Tài khoản' }
+        { name: tr('itemTotalMeds'), value: totalMeds, unit: tr('unitCode') },
+        { name: tr('itemMainStock'), value: totalMainStock, unit: tr('unitUnit') },
+        { name: tr('itemSubStock'), value: totalSubStock, unit: tr('unitUnit') },
+        ...UNITS.map(u => ({ name: `${tr('itemCasePrefix')} ${u}`, value: (state.cases[u] || []).length, unit: tr('unitTurn') })),
+        { name: tr('itemTotalTools'), value: totalTools, unit: tr('unitPiece') },
+        { name: tr('itemTotalUsers'), value: state.users.length, unit: tr('unitAccount') }
       ];
 
       el.innerHTML = `
@@ -689,10 +755,21 @@
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">${tr('lblActivity')}</label>
                 <select id="case-activity" onchange="styleCaseSelects()" class="w-full px-3 py-2 rounded-xl border-2 text-sm font-semibold bg-white">
-                  <option value="Khám chữa bệnh ban đầu">Khám chữa bệnh ban đầu</option>
-                  <option value="Sơ cứu">Sơ cứu</option>
-                  <option value="Cấp cứu">Cấp cứu</option>
-                  <option value="Xuất vật tư y tế">Xuất vật tư y tế</option>
+                  <option value="Khám chữa bệnh ban đầu" class="bg-emerald-50 text-emerald-800 font-semibold">${tr('actInitial')}</option>
+                  <option value="Sơ cứu" class="bg-amber-50 text-amber-800 font-semibold">${tr('actFirstAid')}</option>
+                  <option value="Cấp cứu" class="bg-red-50 text-red-800 font-semibold">${tr('actEmergency')}</option>
+                  <option value="Xuất vật tư y tế" class="bg-blue-50 text-blue-800 font-semibold">${tr('actSupply')}</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">${tr('lblFullName')}</label>
+                <input id="case-name" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">${tr('lblGender')}</label>
+                <select id="case-gender" onchange="styleCaseSelects()" class="case-patient-field w-full px-3 py-2 rounded-xl border-2 text-sm font-semibold bg-white">
+                  <option value="Nam" class="bg-blue-50 text-blue-800 font-semibold">${tr('genderMale')}</option>
+                  <option value="Nữ" class="bg-pink-50 text-pink-800 font-semibold">${tr('genderFemale')}</option>
                 </select>
               </div>
               <div>
@@ -996,28 +1073,28 @@
       body.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-semibold">Tổng danh mục thuốc</p>
+            <p class="text-xs text-slate-500 font-semibold">${tr('kpiTotalMeds')}</p>
             <p class="text-2xl font-extrabold text-emerald-800 mt-1">${state.medicines.length}</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-semibold">Tổng tồn Kho tổng</p>
+            <p class="text-xs text-slate-500 font-semibold">${tr('kpiMainStock')}</p>
             <p class="text-2xl font-extrabold text-blue-700 mt-1">${totalMainStock}</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-semibold">Tổng tồn các Kho phụ</p>
+            <p class="text-xs text-slate-500 font-semibold">${tr('kpiSubStock')}</p>
             <p class="text-2xl font-extrabold text-teal-700 mt-1">${totalSubStock}</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-red-200 bg-red-50/50 shadow-sm">
-            <p class="text-xs text-red-600 font-semibold">Mã tồn ít ở Kho tổng</p>
+            <p class="text-xs text-red-600 font-semibold">${tr('kpiLowMain')}</p>
             <p class="text-2xl font-extrabold text-red-700 mt-1">${lowStockCount}</p>
           </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-          <div class="px-4 py-3 border-b bg-slate-50 font-bold text-sm text-slate-800">Tổng hợp tồn kho toàn khu liên hợp</div>
+          <div class="px-4 py-3 border-b bg-slate-50 font-bold text-sm text-slate-800">${tr('whAllSummaryTitle')}</div>
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
               <tr>
-                <th class="px-3 py-2">Mã</th><th class="px-3 py-2">Tên thuốc</th><th class="px-3 py-2 text-center">Kho tổng</th>
+                <th class="px-3 py-2">${tr('colCode')}</th><th class="px-3 py-2">${tr('colMedName')}</th><th class="px-3 py-2 text-center">${tr('mainWhName')}</th>
                 ${UNITS.map(u => `<th class="px-2 py-2 text-center">${u}</th>`).join('')}
               </tr>
             </thead>
@@ -1065,21 +1142,21 @@
       body.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 bg-amber-50 border-b border-amber-200 font-bold text-sm text-amber-900">⏳ Thuốc sắp hết hạn / Đã hết hạn (≤ 60 ngày)</div>
+            <div class="px-4 py-3 bg-amber-50 border-b border-amber-200 font-bold text-sm text-amber-900">${tr('alertExpiryTitle')}</div>
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-100 text-xs uppercase text-slate-600">
-                <tr><th class="px-3 py-2">Mã</th><th class="px-3 py-2">Tên thuốc</th><th class="px-3 py-2 text-center">HSD</th><th class="px-3 py-2 text-center">Trạng thái</th></tr>
+                <tr><th class="px-3 py-2">${tr('colCode')}</th><th class="px-3 py-2">${tr('colMedName')}</th><th class="px-3 py-2 text-center">${tr('colExpiry')}</th><th class="px-3 py-2 text-center">${tr('colStatus')}</th></tr>
               </thead>
-              <tbody>${expiryRows.length ? expiryRows.join('') : '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Không có thuốc nào sắp hết hạn.</td></tr>'}</tbody>
+              <tbody>${expiryRows.length ? expiryRows.join('') : '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">-</td></tr>'}</tbody>
             </table>
           </div>
           <div class="bg-white rounded-2xl border border-red-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 bg-red-50 border-b border-red-200 font-bold text-sm text-red-900">📉 Cảnh báo tồn kho ít (≤ Ngưỡng tối thiểu)</div>
+            <div class="px-4 py-3 bg-red-50 border-b border-red-200 font-bold text-sm text-red-900">${tr('alertLowTitle')}</div>
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-100 text-xs uppercase text-slate-600">
-                <tr><th class="px-3 py-2">Kho</th><th class="px-3 py-2">Mã</th><th class="px-3 py-2">Tên thuốc</th><th class="px-3 py-2 text-center">Tồn hiện tại</th><th class="px-3 py-2 text-center">Ngưỡng</th></tr>
+                <tr><th class="px-3 py-2">${tr('colWarehouse')}</th><th class="px-3 py-2">${tr('colCode')}</th><th class="px-3 py-2">${tr('colMedName')}</th><th class="px-3 py-2 text-center">${tr('colCurrentStock')}</th><th class="px-3 py-2 text-center">${tr('colThreshold')}</th></tr>
               </thead>
-              <tbody>${lowRows.length ? lowRows.join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Tất cả thuốc đều đủ tồn kho.</td></tr>'}</tbody>
+              <tbody>${lowRows.length ? lowRows.join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">-</td></tr>'}</tbody>
             </table>
           </div>
         </div>
@@ -1478,7 +1555,7 @@
               <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-4">
                 <div class="flex items-center justify-between px-4 py-2.5 border-b bg-slate-50">
                   <h4 class="font-bold text-emerald-900 text-sm">📍 ${title} (${list.length})</h4>
-                  <button onclick="exportToolsExcel()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-lg">📥 Xuất Excel</button>
+                  <button onclick="exportToolsExcel()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-lg">${tr('btnExportExcelShort')}</button>
                 </div>
                 <div class="overflow-x-auto">
                   <table class="w-full text-sm text-left">
@@ -1500,10 +1577,10 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h3 class="text-base font-bold text-emerald-900">🛠️ ${tr('whTools')}</h3>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Mã tiếp theo: ${getNextToolCode()}</span>
-              <button type="button" onclick="downloadToolsTemplate()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold">📥 Mẫu .xlsx</button>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">${tr('nextCodeLabel')}: ${getNextToolCode()}</span>
+              <button type="button" onclick="downloadToolsTemplate()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold">${tr('btnTemplateXlsx')}</button>
               <label class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
-                📤 Upload <input type="file" accept=".xlsx,.xls" onchange="handleToolsExcelUpload(event)" class="hidden" />
+                ${tr('btnUploadXlsx')} <input type="file" accept=".xlsx,.xls" onchange="handleToolsExcelUpload(event)" class="hidden" />
               </label>
             </div>
           </div>
@@ -1512,9 +1589,9 @@
             <input id="tool-code" type="text" readonly value="${getNextToolCode()}" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 font-mono text-sm" />
             <input id="tool-name" type="text" required placeholder="Tên CCDC (bàn, ghế, giường, tủ, tai nghe...)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <select id="tool-category" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-              <option value="Nội thất">Nội thất (Bàn, ghế, giường, tủ)</option>
-              <option value="Thiết bị y tế">Thiết bị y tế (Máy đo HA, nhiệt kế, tai nghe...)</option>
-              <option value="Dụng cụ khác">Dụng cụ khác</option>
+              <option value="Nội thất">${tr('catFurniture')}</option>
+              <option value="Thiết bị y tế">${tr('catDevice')}</option>
+              <option value="Dụng cụ khác">${tr('catOther')}</option>
             </select>
             <input id="tool-unit" type="text" required value="Cái" placeholder="ĐVT" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <input id="tool-qty" type="number" min="1" required value="1" placeholder="Số lượng" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
