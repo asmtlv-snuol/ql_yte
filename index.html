@@ -1798,12 +1798,15 @@
       form.reset();
       const modeEl = document.getElementById('med-edit-mode');
       const codeEl = document.getElementById('med-code');
+      const titleEl = document.getElementById('modal-med-title');
       if (code) {
         const m = state.medications.find(x => x.code === code);
         if (!m) return;
         modeEl.value = 'edit';
+        if (titleEl) titleEl.textContent = (state.lang === 'km' ? 'កែប្រែព័ត៌មានឱសថ: ' : 'Cập nhật thuốc / vật tư: ') + m.code;
         codeEl.value = m.code;
         codeEl.readOnly = true;
+        codeEl.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
         document.getElementById('med-name').value = m.name;
         document.getElementById('med-active').value = m.active || '';
         document.getElementById('med-unit').value = m.unit;
@@ -1813,7 +1816,9 @@
         document.getElementById('med-effect').value = m.effect || '';
       } else {
         modeEl.value = 'add';
+        if (titleEl) titleEl.textContent = state.lang === 'km' ? 'ប្រកាសឱសថ និងសម្ភារៈពេទ្យ' : 'Khai báo thuốc & vật tư y tế';
         codeEl.readOnly = false;
+        codeEl.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
       }
       const modal = document.getElementById('modal-med');
       modal.classList.remove('hidden');
@@ -1840,15 +1845,22 @@
         minStock: parseInt(document.getElementById('med-minstock').value, 10) || 10,
         effect: document.getElementById('med-effect').value.trim()
       };
-      if (mode === 'add') {
-        if (state.medications.some(m => m.code === code)) { showToast('Mã thuốc đã tồn tại!', 'error'); return; }
+      if (mode === 'edit') {
+        const idx = state.medications.findIndex(m => m.code.toUpperCase() === code);
+        if (idx === -1) {
+          showToast(state.lang === 'km' ? 'រកមិនឃើញលេខកូដឱសថ!' : 'Không tìm thấy mã thuốc để cập nhật!', 'error');
+          return;
+        }
+        state.medications[idx] = obj;
+        showToast(state.lang === 'km' ? 'បានកែប្រែព័ត៌មានឱសថ!' : 'Đã cập nhật danh mục thuốc!', 'success');
+      } else {
+        if (state.medications.some(m => m.code.toUpperCase() === code)) {
+          showToast(state.lang === 'km' ? 'លេខកូដឱសថមានរួចហើយ!' : 'Mã thuốc đã tồn tại!', 'error');
+          return;
+        }
         state.medications.push(obj);
         ['MAIN', ...UNITS].forEach(wh => ensureInvRecord(wh, code));
-        showToast('Đã thêm danh mục thuốc mới!', 'success');
-      } else {
-        const idx = state.medications.findIndex(m => m.code === code);
-        if (idx !== -1) state.medications[idx] = obj;
-        showToast('Đã cập nhật danh mục thuốc!', 'success');
+        showToast(state.lang === 'km' ? 'បានបន្ថែមឱសថថ្មី!' : 'Đã thêm danh mục thuốc mới!', 'success');
       }
       saveState();
       closeMedModal();
