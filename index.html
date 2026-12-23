@@ -239,6 +239,7 @@
         lblDept: 'Đơn vị / Đội',
         lblSymptom: 'Triệu chứng',
         lblDiag: 'Chẩn đoán',
+        lblInstruction: 'Chỉ định',
         rxTitle: '💊 Kê đơn thuốc / Xuất vật tư',
         btnAddRx: '+ Thêm dòng thuốc',
         btnSaveCase: 'Lưu phiếu',
@@ -268,6 +269,7 @@
         colBirthYear: 'Năm sinh',
         colDept: 'Đơn vị',
         colDiag: 'Chẩn đoán',
+        colInstruction: 'Chỉ định',
         colMedSup: 'Thuốc / Vật tư',
         // Kho thuốc
         btnTemplateXlsx: '📥 Mẫu .xlsx',
@@ -294,6 +296,7 @@
         phImpSlip: 'Số phiếu nhập kho (VD: PNK-001)',
         phImpQty: 'Số lượng nhập *',
         phTrQty: 'Số lượng chuyển *',
+        lblTrDate: 'Ngày chuyển',
         colToolName: 'Tên CCDC',
         colCategory: 'Phân loại',
         colStatus: 'Tình trạng',
@@ -365,6 +368,7 @@
         lblDept: 'ផ្នែក / ក្រុម',
         lblSymptom: 'រោគសញ្ញា',
         lblDiag: 'រោគវិនិច្ឆ័យ',
+        lblInstruction: 'ការបញ្ជា (Chỉ định)',
         rxTitle: '💊 ចេញវេជ្ជបញ្ជា / បញ្ចេញសម្ភារៈ',
         btnAddRx: '+ បន្ថែមឱសថ',
         btnSaveCase: 'រក្សាទុក',
@@ -394,6 +398,7 @@
         colBirthYear: 'ឆ្នាំកំណើត',
         colDept: 'ផ្នែក',
         colDiag: 'រោគវិនិច្ឆ័យ',
+        colInstruction: 'ការបញ្ជា',
         colMedSup: 'ឱសថ / សម្ភារៈ',
         // Kho thuốc
         btnTemplateXlsx: '📥 គំរូ .xlsx',
@@ -420,6 +425,7 @@
         phImpSlip: 'លេខប័ណ្ណនាំចូល (ឧ. PNK-001)',
         phImpQty: 'ចំនួននាំចូល *',
         phTrQty: 'ចំនួនផ្ទេរ *',
+        lblTrDate: 'កាលបរិច្ឆេទផ្ទេរ',
         colToolName: 'ឈ្មោះឧបករណ៍',
         colCategory: 'ប្រភេទ',
         colStatus: 'ស្ថានភាព',
@@ -743,6 +749,7 @@
             <td class="px-3 py-2 text-center">${c.birthYear || '-'}</td>
             <td class="px-3 py-2">${c.department || '-'}</td>
             <td class="px-3 py-2">${c.diag || '-'}</td>
+            <td class="px-3 py-2">${c.instruction || '-'}</td>
             <td class="px-3 py-2 text-emerald-800 font-medium">${rxSummary}</td>
             <td class="px-3 py-2 text-center"><button onclick="deleteCase('${unit}', ${idx})" class="text-red-600 font-bold">🗑️</button></td>
           </tr>`;
@@ -796,29 +803,9 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1">${tr('lblDiag')}</label>
                 <input id="case-diag" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
-            </div>
-
-            <div class="border border-slate-200 rounded-xl overflow-hidden">
-              <div class="bg-slate-50 px-4 py-2 border-b border-slate-200 flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700">${tr('rxTitle')}</span>
-                <button type="button" onclick="addRxRow('${unit}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">${tr('btnAddRx')}</button>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-100 text-slate-600 uppercase">
-                    <tr>
-                      <th class="px-2 py-2 text-center">${tr('colStt')}</th>
-                      <th class="px-2 py-2">${tr('colMedNameHint')}</th>
-                      <th class="px-2 py-2">${tr('colActive')}</th>
-                      <th class="px-2 py-2 text-center">${tr('colUnitShort')}</th>
-                      <th class="px-2 py-2 text-center">${tr('colQty')}</th>
-                      <th class="px-2 py-2">${tr('colDose')}</th>
-                      <th class="px-2 py-2">${tr('colUsage')}</th>
-                      <th class="px-2 py-2 text-center">${tr('colDelete')}</th>
-                    </tr>
-                  </thead>
-                  <tbody id="rx-rows-tbody"></tbody>
-                </table>
+              <div class="sm:col-span-2 lg:col-span-4">
+                <label class="block text-xs font-bold text-slate-700 mb-1">${tr('lblInstruction')}</label>
+                <input id="case-instruction" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
             </div>
             <div class="flex justify-end">
@@ -834,10 +821,10 @@
               <tr>
                 <th class="px-3 py-2">${tr('colTime')}</th><th class="px-3 py-2">${tr('colActivity')}</th><th class="px-3 py-2">${tr('colFullName')}</th>
                 <th class="px-3 py-2 text-center">${tr('colBirthYear')}</th><th class="px-3 py-2">${tr('colDept')}</th>
-                <th class="px-3 py-2">${tr('colDiag')}</th><th class="px-3 py-2">${tr('colMedSup')}</th><th class="px-3 py-2 text-center">${tr('colDelete')}</th>
+                <th class="px-3 py-2">${tr('colDiag')}</th><th class="px-3 py-2">${tr('colInstruction')}</th><th class="px-3 py-2">${tr('colMedSup')}</th><th class="px-3 py-2 text-center">${tr('colDelete')}</th>
               </tr>
             </thead>
-            <tbody>${historyRows || '<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">-</td></tr>'}</tbody>
+            <tbody>${historyRows || '<tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">-</td></tr>'}</tbody>
           </table>
         </div>
         <div id="case-sub-inv-${unit}"></div>
@@ -957,6 +944,7 @@
         gender: document.getElementById('case-gender').disabled ? '' : document.getElementById('case-gender').value,
         symptom: document.getElementById('case-symptom').value.trim(),
         diag: document.getElementById('case-diag').value.trim(),
+        instruction: document.getElementById('case-instruction').value.trim(),
         prescriptions: validRx
       });
       currentRxRows = [{ query: '', code: '', active: '', unit: '', qty: 1, dose: '', usage: '' }];
@@ -1287,9 +1275,10 @@
             </div>
             <form onsubmit="handleTransferSub(event)" class="space-y-3">
               <select id="tr-code" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${medOpts}</select>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <select id="tr-unit" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${unitOpts}</select>
                 <input id="tr-qty" type="number" min="1" required placeholder="${tr('phTrQty')}" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="tr-date" type="date" required value="${new Date().toISOString().split('T')[0]}" title="${tr('lblTrDate')}" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
               <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-sm">${tr('btnConfirmTr')}</button>
             </form>
@@ -1318,15 +1307,19 @@
       const code = document.getElementById('tr-code').value;
       const unit = document.getElementById('tr-unit').value;
       const qty = parseInt(document.getElementById('tr-qty').value, 10) || 0;
+      const trDate = document.getElementById('tr-date').value;
       const avail = getStock('MAIN', code);
       if (qty > avail) { showToast(`Kho tổng chỉ còn ${avail}!`, 'error'); return; }
       const mainRec = ensureInvRecord('MAIN', code);
       mainRec.outQty += qty;
+      mainRec.lastTransferDate = trDate;
       if (!mainRec.receivers) mainRec.receivers = [];
       if (!mainRec.receivers.includes(unit)) mainRec.receivers.push(unit);
-      ensureInvRecord(unit, code).inQty += qty;
+      const subRec = ensureInvRecord(unit, code);
+      subRec.inQty += qty;
+      subRec.lastTransferDate = trDate;
       saveState();
-      showToast(`Đã điều chuyển ${qty} ${code} sang ${unit}!`);
+      showToast(`Đã điều chuyển ${qty} ${code} sang ${unit} (Ngày: ${trDate})!`);
       renderActiveTab();
     }
 
@@ -1368,7 +1361,7 @@
     }
 
     function downloadTransferTemplate() {
-      const ws = XLSX.utils.json_to_sheet([{ 'Mã thuốc': 'TH001', 'Kho phụ nhận': 'VP5', 'Số lượng điều chuyển': 20 }]);
+      const ws = XLSX.utils.json_to_sheet([{ 'Mã thuốc': 'TH001', 'Kho phụ nhận': 'VP5', 'Số lượng điều chuyển': 20, 'Ngày chuyển': new Date().toISOString().split('T')[0] }]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'DieuChuyen');
       XLSX.writeFile(wb, 'Mau_Dieu_Chuyen.xlsx');
@@ -1387,14 +1380,18 @@
             const code = String(r['Mã thuốc'] || '').trim().toUpperCase();
             const unit = String(r['Kho phụ nhận'] || '').trim().toUpperCase();
             const qty = parseInt(r['Số lượng điều chuyển'] || r['Số lượng'], 10) || 0;
+            const trDate = String(r['Ngày chuyển'] || new Date().toISOString().split('T')[0]).trim();
             if (!code || !UNITS.includes(unit) || qty <= 0) { skip++; return; }
             const avail = getStock('MAIN', code);
             if (qty > avail) { skip++; return; }
             const mainRec = ensureInvRecord('MAIN', code);
             mainRec.outQty += qty;
+            mainRec.lastTransferDate = trDate;
             if (!mainRec.receivers) mainRec.receivers = [];
             if (!mainRec.receivers.includes(unit)) mainRec.receivers.push(unit);
-            ensureInvRecord(unit, code).inQty += qty;
+            const subRec = ensureInvRecord(unit, code);
+            subRec.inQty += qty;
+            subRec.lastTransferDate = trDate;
             ok++;
           });
           saveState();
