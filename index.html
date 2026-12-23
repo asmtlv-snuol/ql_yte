@@ -290,6 +290,10 @@
         whTrTitle: '🚚 Điều chuyển sang Kho phụ',
         btnConfirmImp: 'Xác nhận nhập Kho tổng',
         btnConfirmTr: 'Xác nhận điều chuyển',
+        lblMainStockShort: 'Tồn tổng',
+        phImpSlip: 'Số phiếu nhập kho (VD: PNK-001)',
+        phImpQty: 'Số lượng nhập *',
+        phTrQty: 'Số lượng chuyển *',
         colToolName: 'Tên CCDC',
         colCategory: 'Phân loại',
         colStatus: 'Tình trạng',
@@ -412,6 +416,10 @@
         whTrTitle: '🚚 ផ្ទេរទៅឃ្លាំងរង',
         btnConfirmImp: 'បញ្ជាក់ការនាំចូលឃ្លាំងធំ',
         btnConfirmTr: 'បញ្ជាក់ការផ្ទេរ',
+        lblMainStockShort: 'ស្តុកឃ្លាំងធំ',
+        phImpSlip: 'លេខប័ណ្ណនាំចូល (ឧ. PNK-001)',
+        phImpQty: 'ចំនួននាំចូល *',
+        phTrQty: 'ចំនួនផ្ទេរ *',
         colToolName: 'ឈ្មោះឧបករណ៍',
         colCategory: 'ប្រភេទ',
         colStatus: 'ស្ថានភាព',
@@ -770,17 +778,6 @@
                 <select id="case-gender" onchange="styleCaseSelects()" class="case-patient-field w-full px-3 py-2 rounded-xl border-2 text-sm font-semibold bg-white">
                   <option value="Nam" class="bg-blue-50 text-blue-800 font-semibold">${tr('genderMale')}</option>
                   <option value="Nữ" class="bg-pink-50 text-pink-800 font-semibold">${tr('genderFemale')}</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">${tr('lblFullName')}</label>
-                <input id="case-name" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">${tr('lblGender')}</label>
-                <select id="case-gender" onchange="styleCaseSelects()" class="case-patient-field w-full px-3 py-2 rounded-xl border-2 text-sm font-semibold bg-white">
-                  <option value="Nam">Nam</option>
-                  <option value="Nữ">Nữ</option>
                 </select>
               </div>
               <div>
@@ -1253,7 +1250,7 @@
 
     // 2. IMPORT & TRANSFER (WITH EXPIRY)
     function renderWhImportTransfer(body) {
-      const medOpts = state.medicines.map(m => `<option value="${m.code}">${m.code} - ${m.name} (Tồn tổng: ${getStock('MAIN', m.code)})</option>`).join('');
+      const medOpts = state.medicines.map(m => `<option value="${m.code}">${m.code} - ${m.name} (${tr('lblMainStockShort')}: ${getStock('MAIN', m.code)})</option>`).join('');
       const unitOpts = UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
       body.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -1268,11 +1265,11 @@
               </div>
             </div>
             <form onsubmit="handleImportMain(event)" class="space-y-3">
-              <input id="imp-slip" type="text" placeholder="Số phiếu nhập kho (VD: PNK-001)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="imp-slip" type="text" placeholder="${tr('phImpSlip')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               <select id="imp-code" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${medOpts}</select>
               <div class="grid grid-cols-2 gap-3">
-                <input id="imp-qty" type="number" min="1" required placeholder="Số lượng nhập *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                <input id="imp-expiry" type="date" required class="px-3 py-2 rounded-xl border border-slate-300 text-sm" title="Hạn sử dụng" />
+                <input id="imp-qty" type="number" min="1" required placeholder="${tr('phImpQty')}" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="imp-expiry" type="date" required class="px-3 py-2 rounded-xl border border-slate-300 text-sm" title="${tr('colExpiry')}" />
               </div>
               <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm">${tr('btnConfirmImp')}</button>
             </form>
@@ -1292,29 +1289,9 @@
               <select id="tr-code" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${medOpts}</select>
               <div class="grid grid-cols-2 gap-3">
                 <select id="tr-unit" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${unitOpts}</select>
-                <input id="tr-qty" type="number" min="1" required placeholder="Số lượng chuyển *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="tr-qty" type="number" min="1" required placeholder="${tr('phTrQty')}" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
               <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-sm">${tr('btnConfirmTr')}</button>
-            </form>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h3 class="font-bold text-blue-900">🚚 Điều chuyển sang Kho phụ</h3>
-              <div class="flex gap-1.5">
-                <button onclick="downloadTransferTemplate()" class="px-2.5 py-1 rounded-lg bg-slate-200 text-xs font-bold">📥 Mẫu .xlsx</button>
-                <label class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">
-                  📤 Upload <input type="file" accept=".xlsx,.xls" onchange="handleTransferExcelUpload(event)" class="hidden" />
-                </label>
-              </div>
-            </div>
-            <form onsubmit="handleTransferSub(event)" class="space-y-3">
-              <select id="tr-code" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${medOpts}</select>
-              <div class="grid grid-cols-2 gap-3">
-                <select id="tr-unit" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${unitOpts}</select>
-                <input id="tr-qty" type="number" min="1" required placeholder="Số lượng chuyển *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-sm">Xác nhận điều chuyển</button>
             </form>
           </div>
         </div>
