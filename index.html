@@ -61,6 +61,7 @@
             <button onclick="setLang('km')" id="hdr-flag-km" class="px-2 py-0.5 rounded-lg text-sm opacity-60">🇰🇭</button>
           </div>
           <span id="current-user-badge" class="px-3 py-1.5 rounded-xl bg-emerald-800 text-xs font-semibold">Admin</span>
+          <button id="btn-backup" onclick="openBackupModal()" class="hidden px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">💾 Sao lưu</button>
           <button id="btn-permission" onclick="openPermissionModal()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">⚙️ Phân quyền</button>
           <button id="btnLogout" onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Đăng xuất</button>
         </div>
@@ -159,46 +160,46 @@
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeModal('modal-delete-inv')" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Hủy</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Xác nhận xóa</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: ADD/EDIT MEDICINE CATALOG (NO EXPIRY DATE) -->
-  <div id="modal-med" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
-      <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between">
-        <h3 id="med-modal-title" class="font-bold text-base">💊 Khai báo thuốc & vật tư y tế</h3>
-        <button onclick="closeModal('modal-med')" class="text-white text-xl font-bold">&times;</button>
+  <!-- MODAL: BACKUP & RESTORE (INDEXEDDB + DIRECTORY PICKER) -->
+  <div id="modal-backup" class="fixed inset-0 bg-black/50 z-[60] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="bg-sky-800 text-white px-5 py-3.5 flex items-center justify-between sticky top-0 z-10">
+        <h3 class="font-bold text-base">💾 Sao lưu dự phòng trên máy tính (IndexedDB & Thư mục)</h3>
+        <button onclick="closeModal('modal-backup')" class="text-white text-xl font-bold">&times;</button>
       </div>
-      <form id="form-med" onsubmit="handleMedSubmit(event)" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input type="hidden" id="med-edit-mode" value="add" />
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Mã thuốc *</label>
-          <input id="med-code" type="text" required placeholder="TH001" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      <div class="p-5 space-y-4">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-3">
+          <p class="text-xs font-bold text-sky-900">1. Lưu bản sao lưu trực tiếp ra máy tính</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="pickBackupDirectory()" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">📁 Chọn thư mục lưu tự động</button>
+            <button type="button" onclick="backupToDirectoryOrDownload()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">⬇️ Sao lưu ra file .json ngay</button>
+            <label class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
+              📤 Khôi phục từ file .json <input type="file" accept=".json" onchange="restoreFromJsonFile(event)" class="hidden" />
+            </label>
+          </div>
+          <p id="backup-dir-status" class="text-xs text-slate-600">Chưa chọn thư mục (mặc định sẽ tải file .json về thư mục Downloads).</p>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Tên thuốc / vật tư *</label>
-          <input id="med-name" type="text" required placeholder="Paracetamol 500mg" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-slate-800">2. Các bản snapshot trong IndexedDB (lưu trên trình duyệt)</p>
+            <button type="button" onclick="createManualIndexedDbSnapshot()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">+ Chụp snapshot ngay</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700 uppercase">
+                <tr>
+                  <th class="px-3 py-2">Thời gian</th>
+                  <th class="px-3 py-2">Người tạo</th>
+                  <th class="px-3 py-2 text-center">Dung lượng</th>
+                  <th class="px-3 py-2 text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="idb-snapshots-tbody"></tbody>
+            </table>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Đơn vị tính *</label>
-          <input id="med-unit" type="text" required value="Viên" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Ngưỡng tồn ít *</label>
-          <input id="med-min" type="number" min="0" required value="20" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-slate-700 mb-1">Hoạt chất / Công dụng</label>
-          <input id="med-note" type="text" placeholder="Hạ sốt, giảm đau..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('modal-med')" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Hủy</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Lưu danh mục</button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -597,10 +598,13 @@
       document.getElementById('main-app').classList.remove('hidden');
       document.getElementById('current-user-badge').textContent = `${user.name} (${user.role})`;
       const btnPerm = document.getElementById('btn-permission');
+      const btnBackup = document.getElementById('btn-backup');
       if (user.role === 'ADMIN' || user.role === 'MANAGER') {
         btnPerm.classList.remove('hidden');
+        if (btnBackup) btnBackup.classList.remove('hidden');
       } else {
         btnPerm.classList.add('hidden');
+        if (btnBackup) btnBackup.classList.add('hidden');
       }
       const allowed = getAllowedTabsForUser(user);
       if (!allowed.includes(state.activeTab)) {
@@ -1808,6 +1812,177 @@
         showToast(`Đã đổi mật khẩu cho ${id}!`);
       }
       closeModal('modal-change-password');
+    }
+
+    // --- BACKUP & RESTORE (INDEXEDDB + FILE SYSTEM ACCESS API) ---
+    const IDB_NAME = 'ql_yte_snuol_backup_db';
+    const IDB_STORE = 'snapshots';
+    let backupDirHandle = null;
+
+    function openBackupDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveSnapshotToIDB(label = 'manual') {
+      const db = await openBackupDB();
+      const json = JSON.stringify(state);
+      const record = {
+        time: new Date().toLocaleString('vi-VN'),
+        by: currentUser ? currentUser.id : 'system',
+        label,
+        sizeKB: Math.max(1, Math.round((json.length * 2) / 1024)),
+        data: json
+      };
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).add(record);
+        tx.oncomplete = () => resolve(record);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function renderIdbSnapshots() {
+      const tbody = document.getElementById('idb-snapshots-tbody');
+      if (!tbody) return;
+      try {
+        const db = await openBackupDB();
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => {
+          const list = (req.result || []).reverse();
+          if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Chưa có bản snapshot nào.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = list.map(s => `
+            <tr class="border-b border-slate-100">
+              <td class="px-3 py-2 font-medium">${s.time}</td>
+              <td class="px-3 py-2">${s.by}</td>
+              <td class="px-3 py-2 text-center">${s.sizeKB} KB</td>
+              <td class="px-3 py-2 text-center whitespace-nowrap">
+                <button onclick="restoreFromIdb(${s.id})" class="text-emerald-700 font-bold mr-2">Khôi phục</button>
+                <button onclick="deleteIdbSnapshot(${s.id})" class="text-red-600 font-bold">Xóa</button>
+              </td>
+            </tr>`).join('');
+        };
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-4 text-center text-red-500">Trình duyệt không hỗ trợ IndexedDB.</td></tr>';
+      }
+    }
+
+    function openBackupModal() {
+      document.getElementById('modal-backup').classList.remove('hidden');
+      renderIdbSnapshots();
+    }
+
+    async function createManualIndexedDbSnapshot() {
+      try {
+        await saveSnapshotToIDB('manual');
+        showToast('Đã lưu bản snapshot vào IndexedDB!');
+        renderIdbSnapshots();
+      } catch (err) {
+        showToast('Không thể lưu snapshot IndexedDB!', 'error');
+      }
+    }
+
+    async function restoreFromIdb(id) {
+      const db = await openBackupDB();
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(id);
+      req.onsuccess = () => {
+        if (!req.result) return;
+        try {
+          state = Object.assign({}, defaultState, JSON.parse(req.result.data));
+          saveState();
+          showToast('Đã khôi phục dữ liệu từ IndexedDB!');
+          closeModal('modal-backup');
+          renderTabs();
+          renderActiveTab();
+        } catch (e) {
+          showToast('Dữ liệu snapshot bị lỗi!', 'error');
+        }
+      };
+    }
+
+    async function deleteIdbSnapshot(id) {
+      const db = await openBackupDB();
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(id);
+      tx.oncomplete = () => renderIdbSnapshots();
+    }
+
+    async function pickBackupDirectory() {
+      if (!window.showDirectoryPicker) {
+        showToast('Trình duyệt không hỗ trợ chọn thư mục (hãy dùng Chrome/Edge)!', 'error');
+        return;
+      }
+      try {
+        backupDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        document.getElementById('backup-dir-status').textContent = `Đã chọn thư mục: "${backupDirHandle.name}" (file .json sẽ lưu thẳng vào đây).`;
+        showToast(`Đã chọn thư mục ${backupDirHandle.name}!`);
+      } catch (e) {}
+    }
+
+    async function backupToDirectoryOrDownload() {
+      const pad = n => String(n).padStart(2, '0');
+      const d = new Date();
+      const fileName = `sao_luu_yte_snuol_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+      const content = JSON.stringify(state, null, 2);
+      await saveSnapshotToIDB('auto_file').catch(() => {});
+
+      if (backupDirHandle) {
+        try {
+          const fh = await backupDirHandle.getFileHandle(fileName, { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(content);
+          await writable.close();
+          showToast(`Đã lưu ${fileName} vào thư mục ${backupDirHandle.name}!`);
+          renderIdbSnapshots();
+          return;
+        } catch (err) {
+          showToast('Không ghi được vào thư mục, chuyển sang tải file...', 'error');
+        }
+      }
+
+      const blob = new Blob([content], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Đã tải về bản sao lưu ${fileName}!`);
+      renderIdbSnapshots();
+    }
+
+    function restoreFromJsonFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        try {
+          state = Object.assign({}, defaultState, JSON.parse(evt.target.result));
+          saveState();
+          showToast('Đã khôi phục dữ liệu từ file .json!');
+          closeModal('modal-backup');
+          renderTabs();
+          renderActiveTab();
+        } catch (err) {
+          showToast('File sao lưu JSON không hợp lệ!', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
     // INIT
