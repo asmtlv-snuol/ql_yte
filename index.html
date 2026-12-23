@@ -216,7 +216,20 @@
         hdrTitle: 'QUẢN LÝ Y TẾ SNUOL',
         hdrSub: 'Khu liên hợp nông nghiệp Snuol',
         subTitle: 'NGHIỆP VỤ Y TẾ KHU LIÊN HỢP SNUOL',
-        desc: 'Hệ thống quản lý khám chữa bệnh & kho thuốc vật tư y tế'
+        desc: 'Hệ thống quản lý khám chữa bệnh & kho thuốc vật tư y tế',
+        tabDashboard: '📊 Tổng quan',
+        tabCasePrefix: '➕ Sổ khám',
+        tabWarehouse: '🏥 Kho thuốc & vật tư y tế',
+        btnPermission: '⚙️ Phân quyền',
+        whOverview: '📈 Tổng quan Kho thuốc',
+        whCatalog: '💊 Danh mục thuốc',
+        whImport: '📦 Nhập kho tổng & Điều chuyển',
+        whMainInv: '📊 Xuất nhập tồn Kho tổng',
+        whSubInv: '📋 Xuất nhập tồn Kho phụ',
+        whAlerts: '⚠️ Cảnh báo hết hạn & tồn ít',
+        whTools: '🛠️ Công cụ dụng cụ Y tế',
+        mainWhName: 'Kho tổng khu liên hợp',
+        unitRoom: 'Phòng Y tế'
       },
       km: {
         lblLoginId: 'អត្តសញ្ញាណចូល (ID) *',
@@ -227,9 +240,26 @@
         hdrTitle: 'គ្រប់គ្រងសុខាភិបាល ស្នួល',
         hdrSub: 'កសិដ្ឋានចម្រុះ ស្នួល',
         subTitle: 'ផ្នែកសុខាភិបាល កសិដ្ឋានចម្រុះ ស្នួល',
-        desc: 'ប្រព័ន្ធគ្រប់គ្រងការពិនិត្យព្យាបាល និងឃ្លាំងឱសថ'
+        desc: 'ប្រព័ន្ធគ្រប់គ្រងការពិនិត្យព្យាបាល និងឃ្លាំងឱសថ',
+        tabDashboard: '📊 ទិដ្ឋភាពទូទៅ',
+        tabCasePrefix: '➕ សៀវភៅពិនិត្យ',
+        tabWarehouse: '🏥 ឃ្លាំងឱសថ និងសម្ភារៈពេទ្យ',
+        btnPermission: '⚙️ កំណត់សិទ្ធិ',
+        whOverview: '📈 ទិដ្ឋភាពទូទៅឃ្លាំងឱសថ',
+        whCatalog: '💊 បញ្ជីឱសថ',
+        whImport: '📦 នាំចូលឃ្លាំងធំ និងផ្ទេរ',
+        whMainInv: '📊 របាយការណ៍ឃ្លាំងធំ',
+        whSubInv: '📋 របាយការណ៍ឃ្លាំងរង',
+        whAlerts: '⚠️ ការព្រមានផុតកំណត់ និងស្តុកតិច',
+        whTools: '🛠️ ឧបករណ៍ និងសម្ភារៈពេទ្យ',
+        mainWhName: 'ឃ្លាំងធំកសិដ្ឋាន',
+        unitRoom: 'បន្ទប់ពេទ្យ'
       }
     };
+
+    function tr(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.vi[key] || key;
+    }
 
     const defaultState = {
       lang: 'vi',
@@ -309,6 +339,8 @@
       document.getElementById('hdr-sub').textContent = t.hdrSub;
       document.getElementById('lbl-login-subtitle').textContent = t.subTitle;
       document.getElementById('lbl-login-desc').textContent = t.desc;
+      const btnPerm = document.getElementById('btn-permission');
+      if (btnPerm) btnPerm.textContent = t.btnPermission;
 
       ['login-flag-vi', 'hdr-flag-vi'].forEach(id => {
         const el = document.getElementById(id);
@@ -318,28 +350,53 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle('opacity-60', lang !== 'km');
       });
+
+      if (currentUser) {
+        renderTabs();
+        renderActiveTab();
+      }
+    }
+    function getAllowedUnitsForUser(user) {
+      if (!user) return [];
+      if (user.role === 'ADMIN' || user.role === 'MANAGER') return [...UNITS];
+      const tabs = Array.isArray(user.allowedTabs) ? user.allowedTabs : [];
+      return UNITS.filter(u => tabs.includes(u));
+    }
+
+    function getAllowedTabsForUser(user) {
+      if (!user) return [];
+      if (user.role === 'ADMIN' || user.role === 'MANAGER') {
+        return ['DASHBOARD', ...UNITS, 'WAREHOUSE'];
+      }
+      return Array.isArray(user.allowedTabs) ? user.allowedTabs : ['DASHBOARD'];
     }
 
     function handleLogin(e) {
       e.preventDefault();
       const id = document.getElementById('login-id').value.trim();
       const pass = document.getElementById('login-pass').value;
-      const found = (state.users || []).find(u => u.id === id && u.pass === pass);
-      if (!found) {
+      const user = state.users.find(u => u.id === id && u.pass === pass);
+      if (!user) {
         showToast('Sai ID hoặc mật khẩu!', 'error');
         return;
       }
-      currentUser = found;
+      currentUser = user;
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
-      document.getElementById('current-user-badge').textContent = `${found.name} (${found.role})`;
-      document.getElementById('btn-permission').classList.toggle('hidden', found.role !== 'ADMIN' && found.role !== 'MANAGER');
-      const allowed = getAllowedTabsForUser(found);
+      document.getElementById('current-user-badge').textContent = `${user.name} (${user.role})`;
+      const btnPerm = document.getElementById('btn-permission');
+      if (user.role === 'ADMIN' || user.role === 'MANAGER') {
+        btnPerm.classList.remove('hidden');
+      } else {
+        btnPerm.classList.add('hidden');
+      }
+      const allowed = getAllowedTabsForUser(user);
       if (!allowed.includes(state.activeTab)) {
         state.activeTab = allowed[0] || 'DASHBOARD';
       }
       renderTabs();
       renderActiveTab();
+      showToast(`Chào mừng ${user.name}!`);
     }
 
     function handleLogout() {
@@ -349,9 +406,26 @@
       document.getElementById('login-pass').value = '';
     }
 
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      renderTabs();
+      renderActiveTab();
+    }
+
+    function renderActiveTab() {
+      const el = document.getElementById('tab-content');
+      if (!el) return;
+      if (state.activeTab === 'DASHBOARD') renderDashboard(el);
+      else if (UNITS.includes(state.activeTab)) renderCaseTab(el, state.activeTab);
+      else if (state.activeTab === 'WAREHOUSE') renderWarehouseTab(el);
+    }
+
     function ensureInvRecord(wh, code) {
       if (!state.inventory[wh]) state.inventory[wh] = {};
-      if (!state.inventory[wh][code]) state.inventory[wh][code] = { open: 0, inQty: 0, outQty: 0, expiry: '', receivers: [] };
+      if (!state.inventory[wh][code]) {
+        state.inventory[wh][code] = { open: 0, inQty: 0, outQty: 0, expiry: '', receivers: [] };
+      }
       return state.inventory[wh][code];
     }
 
@@ -361,294 +435,203 @@
       return (r.open || 0) + (r.inQty || 0) - (r.outQty || 0);
     }
 
-    // --- TABS ---
-    function getAllowedTabsForUser(user) {
-      if (!user) return [];
-      if (user.role === 'ADMIN' || user.role === 'MANAGER') {
-        return ['DASHBOARD', ...UNITS, 'WAREHOUSE'];
-      }
-      if (Array.isArray(user.allowedTabs) && user.allowedTabs.length) return user.allowedTabs;
-      return ['DASHBOARD', ...UNITS, 'WAREHOUSE'];
-    }
-
-    function renderTabs() {
-      const allTabs = [
-        { id: 'DASHBOARD', label: '📊 Tổng quan' },
-        ...UNITS.map(u => ({ id: u, label: `➕ Sổ khám ${u}` })),
-        { id: 'WAREHOUSE', label: '🏥 Kho thuốc & vật tư y tế' }
-      ];
-      const allowed = getAllowedTabsForUser(currentUser);
-      const visibleTabs = allTabs.filter(t => allowed.includes(t.id));
-      document.getElementById('main-tabs').innerHTML = visibleTabs.map(t => `
-        <button onclick="switchTab('${t.id}')" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.activeTab === t.id ? 'bg-white text-emerald-900 shadow' : 'bg-emerald-800/70 text-emerald-100 hover:bg-emerald-700'}">
-          ${t.label}
-        </button>
-      `).join('');
-    }
-
-    function switchTab(id) {
-      state.activeTab = id;
-      saveState();
-      renderTabs();
-      renderActiveTab();
-    }
-
-    function renderActiveTab() {
-      const el = document.getElementById('tab-content');
-      if (state.activeTab === 'DASHBOARD') return renderDashboard(el);
-      if (UNITS.includes(state.activeTab)) return renderCaseTab(el, state.activeTab);
-      renderWarehouseTab(el);
-    }
-
-    // --- DASHBOARD ---
     function renderDashboard(el) {
+      const totalMeds = state.medicines.length;
       const totalCases = UNITS.reduce((s, u) => s + ((state.cases[u] || []).length), 0);
       const totalTools = (state.medicalTools || []).reduce((s, t) => s + (t.qty || 0), 0);
       const totalMainStock = state.medicines.reduce((s, m) => s + getStock('MAIN', m.code), 0);
       const totalSubStock = state.medicines.reduce((s, m) => s + UNITS.reduce((us, u) => us + getStock(u, m.code), 0), 0);
-      const lowStockCount = state.medicines.filter(m => getStock('MAIN', m.code) <= m.min).length;
 
       const summaryItems = [
-        { stt: 1, name: 'Tổng danh mục thuốc & vật tư y tế', unit: 'Mã', value: state.medicines.length, note: 'Đã khai báo trong hệ thống' },
-        { stt: 2, name: 'Tổng tồn kho tại Kho tổng khu liên hợp', unit: 'Đơn vị tính', value: totalMainStock, note: `${lowStockCount} mã tồn ít (≤ ngưỡng tối thiểu)` },
-        { stt: 3, name: 'Tổng tồn kho tại các Kho phụ (VP5, BP1, BP2, BP3, ERC)', unit: 'Đơn vị tính', value: totalSubStock, note: 'Phân bổ tại 5 phòng y tế' },
-        ...UNITS.map((u, idx) => ({
-          stt: 4 + idx,
-          name: `Lượt khám chữa bệnh / xuất vật tư — Phòng Y tế ${u}`,
-          unit: 'Lượt',
-          value: (state.cases[u] || []).length,
-          note: `Tồn kho thuốc tại ${u}: ${state.medicines.reduce((s, m) => s + getStock(u, m.code), 0)}`
-        })),
-        { stt: 4 + UNITS.length, name: 'Tổng số lượng Công cụ dụng cụ Y tế (CCDC)', unit: 'Cái/Bộ', value: totalTools, note: `${(state.medicalTools || []).length} mã tài sản (DC0001...)` },
-        { stt: 5 + UNITS.length, name: 'Tổng số tài khoản người dùng hệ thống', unit: 'Tài khoản', value: state.users.length, note: 'Admin & User các bộ phận' }
+        { name: 'Tổng danh mục thuốc & vật tư', value: totalMeds, unit: 'Mã' },
+        { name: 'Tổng tồn Kho tổng khu liên hợp', value: totalMainStock, unit: 'Đơn vị' },
+        { name: 'Tổng tồn các Kho phụ', value: totalSubStock, unit: 'Đơn vị' },
+        ...UNITS.map(u => ({ name: `Lượt khám / cấp phát ${u}`, value: (state.cases[u] || []).length, unit: 'Lượt' })),
+        { name: 'Tổng số lượng Công cụ dụng cụ Y tế', value: totalTools, unit: 'Cái' },
+        { name: 'Tổng tài khoản hệ thống', value: state.users.length, unit: 'Tài khoản' }
       ];
 
       el.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-semibold text-slate-500">Tổng danh mục thuốc</p>
-            <p class="text-2xl font-extrabold text-emerald-800 mt-1">${state.medicines.length}</p>
+            <p class="text-3xl font-extrabold text-emerald-800 mt-1">${totalMeds}</p>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-semibold text-slate-500">Tổng lượt khám / cấp phát</p>
-            <p class="text-2xl font-extrabold text-blue-700 mt-1">${totalCases}</p>
+            <p class="text-3xl font-extrabold text-blue-700 mt-1">${totalCases}</p>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-semibold text-slate-500">Tổng số lượng CCDC Y tế</p>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1">${totalTools}</p>
+            <p class="text-3xl font-extrabold text-amber-600 mt-1">${totalTools}</p>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs font-semibold text-slate-500">Tài khoản hệ thống</p>
-            <p class="text-2xl font-extrabold text-slate-800 mt-1">${state.users.length}</p>
+            <p class="text-3xl font-extrabold text-slate-800 mt-1">${state.users.length}</p>
           </div>
         </div>
-
-        <div id="dashboard-print-area" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-bold text-emerald-900 text-sm">📋 Danh sách tổng hợp các hạng mục cơ bản</h3>
-            <div class="flex gap-2 print:hidden">
-              <button onclick="exportDashboardExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">📥 Xuất Excel (.xlsx)</button>
-              <button onclick="exportDashboardPDF()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">📄 Xuất PDF</button>
+            <h3 class="font-bold text-slate-800 text-sm">📋 Danh sách tổng hợp các hạng mục cơ bản</h3>
+            <div class="flex gap-2">
+              <button onclick="exportDashboardExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">📥 Xuất Excel (.xlsx)</button>
+              <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">🖨️ Xuất PDF</button>
             </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
-                <tr>
-                  <th class="px-4 py-2.5 text-center w-12">STT</th>
-                  <th class="px-4 py-2.5">Hạng mục cơ bản</th>
-                  <th class="px-4 py-2.5 text-center">Đơn vị</th>
-                  <th class="px-4 py-2.5 text-center">Số lượng</th>
-                  <th class="px-4 py-2.5">Ghi chú</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${summaryItems.map(item => `
-                  <tr class="border-b border-slate-100 hover:bg-slate-50">
-                    <td class="px-4 py-2.5 text-center font-bold text-slate-500">${item.stt}</td>
-                    <td class="px-4 py-2.5 font-medium text-slate-800">${item.name}</td>
-                    <td class="px-4 py-2.5 text-center text-slate-600">${item.unit}</td>
-                    <td class="px-4 py-2.5 text-center font-extrabold text-emerald-800">${item.value}</td>
-                    <td class="px-4 py-2.5 text-xs text-slate-500">${item.note}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-2.5">STT</th>
+                <th class="px-4 py-2.5">Hạng mục</th>
+                <th class="px-4 py-2.5 text-center">Số lượng</th>
+                <th class="px-4 py-2.5 text-center">Đơn vị tính</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${summaryItems.map((it, i) => `
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                  <td class="px-4 py-2.5 text-slate-500">${i + 1}</td>
+                  <td class="px-4 py-2.5 font-medium">${it.name}</td>
+                  <td class="px-4 py-2.5 text-center font-bold text-emerald-800">${it.value}</td>
+                  <td class="px-4 py-2.5 text-center text-slate-600">${it.unit}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
         </div>
       `;
     }
 
     function exportDashboardExcel() {
+      const totalMeds = state.medicines.length;
       const totalTools = (state.medicalTools || []).reduce((s, t) => s + (t.qty || 0), 0);
       const totalMainStock = state.medicines.reduce((s, m) => s + getStock('MAIN', m.code), 0);
       const totalSubStock = state.medicines.reduce((s, m) => s + UNITS.reduce((us, u) => us + getStock(u, m.code), 0), 0);
       const rows = [
-        { 'STT': 1, 'Hạng mục cơ bản': 'Tổng danh mục thuốc & vật tư y tế', 'Đơn vị': 'Mã', 'Số lượng': state.medicines.length, 'Ghi chú': 'Đã khai báo' },
-        { 'STT': 2, 'Hạng mục cơ bản': 'Tổng tồn Kho tổng khu liên hợp', 'Đơn vị': 'ĐVT', 'Số lượng': totalMainStock, 'Ghi chú': '' },
-        { 'STT': 3, 'Hạng mục cơ bản': 'Tổng tồn các Kho phụ', 'Đơn vị': 'ĐVT', 'Số lượng': totalSubStock, 'Ghi chú': 'VP5, BP1, BP2, BP3, ERC' },
-        ...UNITS.map((u, idx) => ({
-          'STT': 4 + idx,
-          'Hạng mục cơ bản': `Lượt khám chữa bệnh / xuất vật tư — ${u}`,
-          'Đơn vị': 'Lượt',
-          'Số lượng': (state.cases[u] || []).length,
-          'Ghi chú': `Tồn kho ${u}: ${state.medicines.reduce((s, m) => s + getStock(u, m.code), 0)}`
-        })),
-        { 'STT': 4 + UNITS.length, 'Hạng mục cơ bản': 'Tổng số lượng Công cụ dụng cụ Y tế', 'Đơn vị': 'Cái/Bộ', 'Số lượng': totalTools, 'Ghi chú': `${(state.medicalTools || []).length} mã tài sản` },
-        { 'STT': 5 + UNITS.length, 'Hạng mục cơ bản': 'Tổng số tài khoản hệ thống', 'Đơn vị': 'Tài khoản', 'Số lượng': state.users.length, 'Ghi chú': '' }
+        { 'Hạng mục': 'Tổng danh mục thuốc & vật tư', 'Số lượng': totalMeds },
+        { 'Hạng mục': 'Tổng tồn Kho tổng', 'Số lượng': totalMainStock },
+        { 'Hạng mục': 'Tổng tồn các Kho phụ', 'Số lượng': totalSubStock },
+        ...UNITS.map(u => ({ 'Hạng mục': `Lượt khám ${u}`, 'Số lượng': (state.cases[u] || []).length })),
+        { 'Hạng mục': 'Tổng CCDC Y tế', 'Số lượng': totalTools },
+        { 'Hạng mục': 'Tổng tài khoản hệ thống', 'Số lượng': state.users.length }
       ];
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'TongQuan_YTe');
-      XLSX.writeFile(wb, 'Bao_cao_Tong_quan_Y_te_Snuol.xlsx');
+      XLSX.utils.book_append_sheet(wb, ws, 'TongQuan');
+      XLSX.writeFile(wb, 'Bao_cao_Tong_quan_Y_te.xlsx');
     }
 
-    function exportDashboardPDF() {
-      const area = document.getElementById('dashboard-print-area');
-      if (!area) return;
-      const win = window.open('', '_blank');
-      win.document.write(`
-        <html>
-          <head>
-            <title>Báo cáo Tổng quan Y tế Snuol</title>
-            <script src="https://cdn.tailwindcss.com"><\/script>
-            <style>body { font-family: Arial, sans-serif; padding: 24px; } .print\\:hidden { display: none !important; }</style>
-          </head>
-          <body>
-            <h2 style="text-align:center; font-weight:bold; font-size:18px; margin-bottom:4px;">THACO AGRI — KHU LIÊN HỢP NÔNG NGHIỆP SNUOL</h2>
-            <p style="text-align:center; font-size:13px; color:#475569; margin-bottom:16px;">BÁO CÁO TỔNG QUAN HẠNG MỤC Y TẾ (Ngày xuất: ${new Date().toLocaleDateString('vi-VN')})</p>
-            ${area.innerHTML}
-          </body>
-        </html>
-      `);
-      win.document.close();
-      setTimeout(() => { win.focus(); win.print(); }, 400);
-    }
-
-    // --- CASE TAB (VP5, BP1, BP2, BP3, ERC) ---
-    let currentRxRows = [];
+    let currentRxRows = [{ query: '', code: '', active: '', unit: '', qty: 1, dose: '', usage: '' }];
 
     function renderCaseTab(el, unit) {
-      if (!state.cases[unit]) state.cases[unit] = [];
-      if (!currentRxRows.length) {
-        currentRxRows = [{ query: '', code: '', active: '', unit: '', qty: 1, dose: '', usage: '' }];
-      }
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
       const nowStr = `${pad(now.getHours())}:${pad(now.getMinutes())} ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
-      const rows = state.cases[unit].map((c, i) => {
-        const medsText = Array.isArray(c.prescriptions) && c.prescriptions.length
-          ? c.prescriptions.map(p => `${p.name || p.code} (SL: ${p.qty})`).join('; ')
-          : (c.medCode ? `${c.medCode} (SL: ${c.medQty})` : '-');
+      const list = state.cases[unit] || [];
+      const historyRows = list.map((c, idx) => {
+        const rxSummary = (c.prescriptions || []).map(r => `${r.code} (${r.qty} ${r.unit})`).join(', ') || '-';
         return `
-        <tr class="border-b border-slate-100 hover:bg-slate-50">
-          <td class="px-3 py-2 text-xs whitespace-nowrap">${c.time}</td>
-          <td class="px-3 py-2 font-semibold text-xs">${c.activity}</td>
-          <td class="px-3 py-2 text-xs">${c.patientName || '-'}</td>
-          <td class="px-3 py-2 text-xs text-center">${c.birthYear || '-'}</td>
-          <td class="px-3 py-2 text-xs">${c.department || '-'}</td>
-          <td class="px-3 py-2 text-xs text-center">${c.gender || '-'}</td>
-          <td class="px-3 py-2 text-xs">${medsText}</td>
-          <td class="px-3 py-2 text-center"><button onclick="deleteCase('${unit}', ${i})" class="text-red-600 text-xs font-bold">Xóa</button></td>
-        </tr>`;
-      }).join('') || `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400 text-sm">Chưa có ca khám / xuất vật tư nào tại ${unit}.</td></tr>`;
-
-      const medOpts = state.medicines.map(m => `<option value="${m.code} - ${m.name}">Tồn ${unit}: ${getStock(unit, m.code)} ${m.unit}</option>`).join('');
+          <tr class="border-b border-slate-100 hover:bg-slate-50 text-xs">
+            <td class="px-3 py-2">${c.time}</td>
+            <td class="px-3 py-2 font-semibold">${c.activity}</td>
+            <td class="px-3 py-2">${c.patientName || '-'}</td>
+            <td class="px-3 py-2 text-center">${c.birthYear || '-'}</td>
+            <td class="px-3 py-2">${c.department || '-'}</td>
+            <td class="px-3 py-2">${c.diag || '-'}</td>
+            <td class="px-3 py-2 text-emerald-800 font-medium">${rxSummary}</td>
+            <td class="px-3 py-2 text-center"><button onclick="deleteCase('${unit}', ${idx})" class="text-red-600 font-bold">🗑️</button></td>
+          </tr>`;
+      }).join('');
 
       el.innerHTML = `
+        <datalist id="med-suggest-list">
+          ${state.medicines.map(m => `<option value="${m.code} - ${m.name}"></option>`).join('')}
+        </datalist>
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-5">
-          <h3 class="font-bold text-emerald-900 mb-4">➕ Ghi nhận Sổ khám chữa bệnh — Phòng Y tế ${unit}</h3>
-          <form onsubmit="handleCaseSubmit(event, '${unit}')" class="space-y-5">
-            <!-- PHẦN 1: THÔNG TIN NGƯỜI BỆNH -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h3 class="font-bold text-emerald-900 mb-4">➕ Ghi nhận Sổ khám chữa bệnh — ${tr('unitRoom')} ${unit}</h3>
+          <form onsubmit="handleCaseSubmit(event, '${unit}')" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Thời gian tiếp nhận *</label>
-                <input id="case-time" type="text" required value="${nowStr}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian tiếp nhận *</label>
+                <input id="case-time" type="text" required value="${nowStr}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Hoạt động y tế *</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Hoạt động y tế *</label>
                 <select id="case-activity" onchange="styleCaseSelects()" class="w-full px-3 py-2 rounded-xl border-2 text-sm font-semibold bg-white">
                   <option value="Khám chữa bệnh ban đầu">Khám chữa bệnh ban đầu</option>
-                  <option value="Cấp cứu">Cấp cứu</option>
                   <option value="Sơ cứu">Sơ cứu</option>
+                  <option value="Cấp cứu">Cấp cứu</option>
                   <option value="Xuất vật tư y tế">Xuất vật tư y tế</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên</label>
-                <input id="case-name" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên</label>
+                <input id="case-name" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Năm sinh</label>
-                <input id="case-birthyear" type="number" min="1940" max="2026" placeholder="VD: 1995" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Giới tính</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Giới tính</label>
                 <select id="case-gender" onchange="styleCaseSelects()" class="case-patient-field w-full px-3 py-2 rounded-xl border-2 text-sm font-semibold bg-white">
                   <option value="Nam">Nam</option>
                   <option value="Nữ">Nữ</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Đơn vị / Đội</label>
-                <input id="case-department" type="text" placeholder="VD: Đội 1, Văn phòng..." class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Năm sinh</label>
+                <input id="case-birthyear" type="text" placeholder="1990" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Triệu chứng</label>
-                <input id="case-symptom" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Đơn vị / Đội</label>
+                <input id="case-department" type="text" placeholder="Đội 1..." class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Chẩn đoán</label>
-                <input id="case-diag" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Triệu chứng</label>
+                <input id="case-symptom" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Chẩn đoán</label>
+                <input id="case-diag" type="text" class="case-patient-field w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
             </div>
 
-            <!-- PHẦN 2: KÊ ĐƠN THUỐC / XUẤT VẬT TƯ -->
-            <div class="border border-emerald-200 rounded-xl overflow-hidden">
-              <div class="bg-emerald-50 px-4 py-2.5 flex items-center justify-between border-b border-emerald-200">
-                <h4 class="text-xs font-bold text-emerald-900 uppercase">💊 Kê đơn thuốc / Vật tư y tế</h4>
-                <button type="button" onclick="addRxRow('${unit}')" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">+ Thêm dòng thuốc</button>
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-50 px-4 py-2 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">💊 Kê đơn thuốc / Xuất vật tư</span>
+                <button type="button" onclick="addRxRow('${unit}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">+ Thêm dòng thuốc</button>
               </div>
-              <datalist id="med-datalist-${unit}">${medOpts}</datalist>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left">
-                  <thead class="bg-slate-100 text-slate-700 uppercase">
+                  <thead class="bg-slate-100 text-slate-600 uppercase">
                     <tr>
-                      <th class="px-2 py-2 text-center w-10">STT</th>
-                      <th class="px-2 py-2 min-w-[200px]">Tên thuốc (Gõ mã/tên để chọn)</th>
-                      <th class="px-2 py-2 min-w-[130px]">Hoạt chất</th>
-                      <th class="px-2 py-2 w-24">ĐVT</th>
-                      <th class="px-2 py-2 w-20 text-center">Số lượng</th>
-                      <th class="px-2 py-2 min-w-[120px]">Liều dùng</th>
-                      <th class="px-2 py-2 min-w-[130px]">Cách dùng</th>
-                      <th class="px-2 py-2 w-10 text-center">Xóa</th>
+                      <th class="px-2 py-2 text-center">STT</th>
+                      <th class="px-2 py-2">Tên thuốc (Gõ mã/tên)</th>
+                      <th class="px-2 py-2">Hoạt chất</th>
+                      <th class="px-2 py-2 text-center">ĐVT</th>
+                      <th class="px-2 py-2 text-center">Số lượng</th>
+                      <th class="px-2 py-2">Liều dùng</th>
+                      <th class="px-2 py-2">Cách dùng</th>
+                      <th class="px-2 py-2 text-center">Xóa</th>
                     </tr>
                   </thead>
-                  <tbody id="rx-tbody-${unit}"></tbody>
+                  <tbody id="rx-rows-tbody"></tbody>
                 </table>
               </div>
             </div>
-
             <div class="flex justify-end">
-              <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow">Lưu phiếu</button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm">Lưu phiếu</button>
             </div>
           </form>
         </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <div class="px-4 py-3 border-b bg-slate-50 font-bold text-sm text-slate-800">Lịch sử Sổ khám ${unit} (${list.length})</div>
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
               <tr>
-                <th class="px-3 py-2.5">Thời gian</th>
-                <th class="px-3 py-2.5">Hoạt động</th>
-                <th class="px-3 py-2.5">Họ tên</th>
-                <th class="px-3 py-2.5 text-center">Năm sinh</th>
-                <th class="px-3 py-2.5">Đơn vị</th>
-                <th class="px-3 py-2.5 text-center">Giới tính</th>
-                <th class="px-3 py-2.5">Thuốc / SL</th>
-                <th class="px-3 py-2.5 text-center">Xóa</th>
+                <th class="px-3 py-2">Thời gian</th><th class="px-3 py-2">Hoạt động</th><th class="px-3 py-2">Họ tên</th>
+                <th class="px-3 py-2 text-center">Năm sinh</th><th class="px-3 py-2">Đơn vị</th>
+                <th class="px-3 py-2">Chẩn đoán</th><th class="px-3 py-2">Thuốc / Vật tư</th><th class="px-3 py-2 text-center">Xóa</th>
               </tr>
             </thead>
-            <tbody>${rows}</tbody>
+            <tbody>${historyRows || '<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Chưa có dữ liệu.</td></tr>'}</tbody>
           </table>
         </div>
       `;
@@ -657,59 +640,56 @@
     }
 
     function renderRxRows(unit) {
-      const tbody = document.getElementById(`rx-tbody-${unit}`);
+      const tbody = document.getElementById('rx-rows-tbody');
       if (!tbody) return;
-      tbody.innerHTML = currentRxRows.map((row, idx) => `
+      tbody.innerHTML = currentRxRows.map((r, i) => `
         <tr class="border-b border-slate-100">
-          <td class="px-2 py-2 text-center font-bold text-slate-500">${idx + 1}</td>
-          <td class="px-2 py-2">
-            <input type="text" list="med-datalist-${unit}" value="${row.query}" oninput="onRxMedInput(this.value, ${idx}, '${unit}')" placeholder="Nhập mã hoặc tên thuốc..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
-          </td>
-          <td class="px-2 py-2">
-            <input type="text" value="${row.active}" oninput="currentRxRows[${idx}].active = this.value" placeholder="Hoạt chất" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs" />
-          </td>
-          <td class="px-2 py-2">
-            <input type="text" value="${row.unit}" oninput="currentRxRows[${idx}].unit = this.value" placeholder="ĐVT" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs" />
-          </td>
-          <td class="px-2 py-2">
-            <input type="number" min="0" value="${row.qty}" oninput="currentRxRows[${idx}].qty = parseInt(this.value, 10) || 0" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs text-center font-bold" />
-          </td>
-          <td class="px-2 py-2">
-            <input type="text" value="${row.dose}" oninput="currentRxRows[${idx}].dose = this.value" placeholder="VD: 1 viên/lần" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
-          </td>
-          <td class="px-2 py-2">
-            <input type="text" value="${row.usage}" oninput="currentRxRows[${idx}].usage = this.value" placeholder="VD: Uống sau ăn" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
-          </td>
-          <td class="px-2 py-2 text-center">
-            <button type="button" onclick="removeRxRow(${idx}, '${unit}')" class="text-red-500 hover:text-red-700 font-bold">✕</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function onRxMedInput(val, idx, unit) {
-      currentRxRows[idx].query = val;
-      const v = val.trim().toLowerCase();
-      const found = state.medicines.find(m =>
-        `${m.code} - ${m.name}`.toLowerCase() === v ||
-        m.code.toLowerCase() === v ||
-        m.name.toLowerCase() === v
-      );
-      if (found) {
-        currentRxRows[idx].code = found.code;
-        currentRxRows[idx].name = found.name;
-        currentRxRows[idx].active = found.note || '';
-        currentRxRows[idx].unit = found.unit || '';
-        renderRxRows(unit);
-      } else {
-        currentRxRows[idx].code = '';
-        currentRxRows[idx].name = val.trim();
-      }
+          <td class="px-2 py-1.5 text-center">${i + 1}</td>
+          <td class="px-2 py-1.5"><input list="med-suggest-list" value="${r.query}" onchange="onRxQueryChange(${i}, this.value, '${unit}')" placeholder="Gõ mã/tên..." class="w-44 px-2 py-1 rounded border border-slate-300" /></td>
+          <td class="px-2 py-1.5"><input value="${r.active}" oninput="currentRxRows[${i}].active=this.value" class="w-32 px-2 py-1 rounded border border-slate-300 bg-slate-50" /></td>
+          <td class="px-2 py-1.5"><input value="${r.unit}" readonly class="w-16 px-2 py-1 rounded border border-slate-200 bg-slate-100 text-center" /></td>
+          <td class="px-2 py-1.5"><input type="number" min="1" value="${r.qty}" oninput="currentRxRows[${i}].qty=parseInt(this.value,10)||1" class="w-16 px-2 py-1 rounded border border-slate-300 text-center" /></td>
+          <td class="px-2 py-1.5"><input value="${r.dose}" oninput="currentRxRows[${i}].dose=this.value" placeholder="Sáng 1, tối 1" class="w-28 px-2 py-1 rounded border border-slate-300" /></td>
+          <td class="px-2 py-1.5"><input value="${r.usage}" oninput="currentRxRows[${i}].usage=this.value" placeholder="Sau ăn" class="w-24 px-2 py-1 rounded border border-slate-300" /></td>
+          <td class="px-2 py-1.5 text-center"><button type="button" onclick="removeRxRow(${i}, '${unit}')" class="text-red-600 font-bold">✕</button></td>
+        </tr>`).join('');
     }
 
     function addRxRow(unit) {
       currentRxRows.push({ query: '', code: '', active: '', unit: '', qty: 1, dose: '', usage: '' });
       renderRxRows(unit);
+    }
+
+    function onRxQueryChange(idx, val, unit) {
+      const r = currentRxRows[idx];
+      r.query = val;
+      const codePart = val.split(' - ')[0].trim().toUpperCase();
+      const found = state.medicines.find(m => m.code === codePart || m.name.toLowerCase() === val.trim().toLowerCase());
+      if (found) {
+        r.code = found.code;
+        r.active = found.note || '';
+        r.unit = found.unit || 'Viên';
+      } else {
+        r.code = '';
+        r.active = '';
+        r.unit = '';
+      }
+      renderRxRows(unit);
+    }
+
+    function renderTabs() {
+      const allTabs = [
+        { id: 'DASHBOARD', label: tr('tabDashboard') },
+        ...UNITS.map(u => ({ id: u, label: `${tr('tabCasePrefix')} ${u}` })),
+        { id: 'WAREHOUSE', label: tr('tabWarehouse') }
+      ];
+      const allowed = getAllowedTabsForUser(currentUser);
+      const visibleTabs = allTabs.filter(t => allowed.includes(t.id));
+      document.getElementById('main-tabs').innerHTML = visibleTabs.map(t => `
+        <button onclick="switchTab('${t.id}')" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.activeTab === t.id ? 'bg-white text-emerald-900 shadow' : 'bg-emerald-800/70 text-emerald-100 hover:bg-emerald-700'}">
+          ${t.label}
+        </button>
+      `).join('');
     }
 
     function removeRxRow(idx, unit) {
@@ -785,13 +765,13 @@
     // --- WAREHOUSE TAB ---
     function renderWarehouseTab(el) {
       const subTabs = [
-        { id: 'OVERVIEW', label: '📈 Tổng quan Kho thuốc' },
-        { id: 'CATALOG', label: '💊 Danh mục thuốc' },
-        { id: 'IMPORT', label: '📦 Nhập kho tổng & Điều chuyển' },
-        { id: 'MAIN_INV', label: '📊 Xuất nhập tồn Kho tổng' },
-        { id: 'SUB_INV', label: '📋 Xuất nhập tồn Kho phụ' },
-        { id: 'ALERTS', label: '⚠️ Cảnh báo hết hạn & tồn ít' },
-        { id: 'TOOLS', label: '🛠️ Công cụ dụng cụ Y tế' }
+        { id: 'OVERVIEW', label: tr('whOverview') },
+        { id: 'CATALOG', label: tr('whCatalog') },
+        { id: 'IMPORT', label: tr('whImport') },
+        { id: 'MAIN_INV', label: tr('whMainInv') },
+        { id: 'SUB_INV', label: tr('whSubInv') },
+        { id: 'ALERTS', label: tr('whAlerts') },
+        { id: 'TOOLS', label: tr('whTools') }
       ];
       el.innerHTML = `
         <div class="flex flex-wrap gap-2 mb-4">
@@ -1219,8 +1199,13 @@
 
     // 3. INVENTORY TABLES (MAIN + RECEIVERS + ADMIN DELETE REASON)
     function renderWhSubInventory(body) {
-      body.innerHTML = `<div class="space-y-4">${UNITS.map(u => `<div id="sub-inv-${u}"></div>`).join('')}</div>`;
-      UNITS.forEach(u => renderWhInventory(document.getElementById(`sub-inv-${u}`), u));
+      const allowedUnits = getAllowedUnitsForUser(currentUser);
+      if (!allowedUnits.length) {
+        body.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">Tài khoản này chưa được phân bổ đơn vị nào để xem kho phụ.</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="space-y-4">${allowedUnits.map(u => `<div id="sub-inv-${u}"></div>`).join('')}</div>`;
+      allowedUnits.forEach(u => renderWhInventory(document.getElementById(`sub-inv-${u}`), u));
     }
 
     function renderWhInventory(body, whKey) {
@@ -1302,29 +1287,63 @@
 
     function renderWhTools(container) {
       if (!state.medicalTools) state.medicalTools = [];
-      const unitOptions = `<option value="MAIN">Kho tổng khu liên hợp</option>` +
-        UNITS.map(u => `<option value="${u}">Phòng Y tế ${u}</option>`).join('');
-      const rowsHtml = state.medicalTools.length === 0
-        ? `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Chưa có công cụ dụng cụ y tế nào.</td></tr>`
-        : state.medicalTools.map((t, idx) => `
-          <tr class="border-b border-slate-100 hover:bg-slate-50">
-            <td class="px-3 py-2.5 font-mono font-bold text-emerald-800">${t.code}</td>
-            <td class="px-3 py-2.5 font-medium">${t.name}</td>
-            <td class="px-3 py-2.5 text-slate-600">${t.category || '-'}</td>
-            <td class="px-3 py-2.5 text-slate-600">${t.unit || 'Cái'}</td>
-            <td class="px-3 py-2.5 text-center font-bold">${t.qty}</td>
-            <td class="px-3 py-2.5 text-center">${t.location === 'MAIN' ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Kho tổng</span>' : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">${t.location}</span>`}</td>
-            <td class="px-3 py-2.5 text-slate-600">${t.status || 'Tốt'}</td>
-            <td class="px-3 py-2.5 text-center whitespace-nowrap">
-              <button onclick="editMedicalTool(${idx})" class="text-blue-600 p-1">✏️</button>
-              <button onclick="deleteMedicalTool(${idx})" class="text-red-600 p-1">🗑️</button>
-            </td>
-          </tr>`).join('');
+      const isManagerOrAdmin = currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'MANAGER');
+      const allowedUnits = getAllowedUnitsForUser(currentUser);
+      const visibleLocations = isManagerOrAdmin ? ['MAIN', ...UNITS] : allowedUnits;
+
+      const unitOptions = visibleLocations.map(loc =>
+        loc === 'MAIN'
+          ? `<option value="MAIN">${tr('mainWhName')}</option>`
+          : `<option value="${loc}">${tr('unitRoom')} ${loc}</option>`
+      ).join('');
+
+      const groupedHtml = visibleLocations.length === 0
+        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">Tài khoản này chưa được phân bổ đơn vị nào để xem CCDC.</div>`
+        : visibleLocations.map(loc => {
+            const list = state.medicalTools
+              .map((t, idx) => ({ t, idx }))
+              .filter(item => item.t.location === loc);
+            const title = loc === 'MAIN' ? tr('mainWhName') : `${tr('unitRoom')} ${loc}`;
+            const rowsHtml = list.length === 0
+              ? `<tr><td colspan="7" class="px-4 py-4 text-center text-slate-400 text-xs">Chưa có công cụ dụng cụ nào tại ${title}.</td></tr>`
+              : list.map(({ t, idx }) => `
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                  <td class="px-3 py-2 font-mono font-bold text-emerald-800">${t.code}</td>
+                  <td class="px-3 py-2 font-medium">${t.name}</td>
+                  <td class="px-3 py-2 text-slate-600">${t.category || '-'}</td>
+                  <td class="px-3 py-2 text-slate-600">${t.unit || 'Cái'}</td>
+                  <td class="px-3 py-2 text-center font-bold">${t.qty}</td>
+                  <td class="px-3 py-2 text-slate-600">${t.status || 'Tốt'}</td>
+                  <td class="px-3 py-2 text-center whitespace-nowrap">
+                    <button onclick="editMedicalTool(${idx})" class="text-blue-600 p-1">✏️</button>
+                    <button onclick="deleteMedicalTool(${idx})" class="text-red-600 p-1">🗑️</button>
+                  </td>
+                </tr>`).join('');
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-4">
+                <div class="flex items-center justify-between px-4 py-2.5 border-b bg-slate-50">
+                  <h4 class="font-bold text-emerald-900 text-sm">📍 ${title} (${list.length})</h4>
+                  <button onclick="exportToolsExcel()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-lg">📥 Xuất Excel</button>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                      <tr>
+                        <th class="px-3 py-2">Mã</th><th class="px-3 py-2">Tên CCDC</th><th class="px-3 py-2">Phân loại</th>
+                        <th class="px-3 py-2">ĐVT</th><th class="px-3 py-2 text-center">SL</th>
+                        <th class="px-3 py-2">Tình trạng</th><th class="px-3 py-2 text-center">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>`;
+          }).join('');
 
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm mb-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="text-base font-bold text-emerald-900">🛠️ Khai báo Công cụ dụng cụ Y tế</h3>
+            <h3 class="text-base font-bold text-emerald-900">🛠️ ${tr('whTools')}</h3>
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Mã tiếp theo: ${getNextToolCode()}</span>
               <button type="button" onclick="downloadToolsTemplate()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold">📥 Mẫu .xlsx</button>
@@ -1353,24 +1372,7 @@
             </div>
           </form>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="flex items-center justify-between px-4 py-3 border-b bg-slate-50">
-            <h4 class="font-bold text-slate-800 text-sm">Danh sách CCDC Y tế (${state.medicalTools.length})</h4>
-            <button onclick="exportToolsExcel()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">📥 Xuất Excel</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
-                <tr>
-                  <th class="px-3 py-2.5">Mã</th><th class="px-3 py-2.5">Tên CCDC</th><th class="px-3 py-2.5">Phân loại</th>
-                  <th class="px-3 py-2.5">ĐVT</th><th class="px-3 py-2.5 text-center">SL</th><th class="px-3 py-2.5 text-center">Nơi quản lý</th>
-                  <th class="px-3 py-2.5">Tình trạng</th><th class="px-3 py-2.5 text-center">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-        </div>
+        ${groupedHtml}
       `;
     }
 
