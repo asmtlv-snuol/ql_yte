@@ -71,6 +71,20 @@
 
     <!-- CONTENT -->
     <main id="tab-content" class="flex-1 max-w-7xl w-full mx-auto px-4 py-5"></main>
+  </div>
+
+  <!-- MODAL: PERMISSION -->
+  <div id="modal-permission" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+      <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between sticky top-0 z-10">
+        <h3 class="font-bold text-base">⚙️ Quản lý Tài khoản & Phân quyền</h3>
+        <button onclick="closeModal('modal-permission')" class="text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-5">
+        <form onsubmit="handleAddUser(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input id="new-user-id" type="text" required placeholder="ID đăng nhập mới" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+          <input id="new-user-name" type="text" required placeholder="Họ tên / Bộ phận" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+          <input id="new-user-pass" type="text" required placeholder="Mật khẩu" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
           <select id="new-user-role" onchange="toggleNewUserTags()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
             <option value="USER">User (Theo tag phân bổ)</option>
             <option value="MANAGER">Quản lý (Tất cả tag, không xóa TK)</option>
@@ -797,6 +811,56 @@
       else if (state.activeWhSubTab === 'SUB_INV') renderWhSubInventory(body);
       else if (state.activeWhSubTab === 'ALERTS') renderWhAlerts(body);
       else if (state.activeWhSubTab === 'TOOLS') renderWhTools(body);
+    }
+
+    function switchWhSubTab(id) {
+      state.activeWhSubTab = id;
+      saveState();
+      renderActiveTab();
+    }
+
+    // 1. CATALOG (NO EXPIRY DATE)
+    function renderWhCatalog(body) {
+      const rows = state.medicines.map(m => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+          <td class="px-3 py-2.5 font-mono font-bold text-emerald-800">${m.code}</td>
+          <td class="px-3 py-2.5 font-medium">${m.name}</td>
+          <td class="px-3 py-2.5 text-center">${m.unit}</td>
+          <td class="px-3 py-2.5 text-center font-semibold text-amber-700">${m.min}</td>
+          <td class="px-3 py-2.5 text-slate-600 text-xs">${m.note || '-'}</td>
+          <td class="px-3 py-2.5 text-center whitespace-nowrap">
+            <button onclick="openMedModal('${m.code}')" class="text-blue-600 hover:text-blue-800 font-bold text-xs px-2 py-1">✏️ Sửa</button>
+          </td>
+        </tr>`).join('');
+      body.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm">💊 Danh mục thuốc & vật tư y tế (${state.medicines.length})</h4>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadCatalogTemplate()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold">📥 Mẫu .xlsx</button>
+              <label class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+                📤 Upload <input type="file" accept=".xlsx,.xls" onchange="handleCatalogExcelUpload(event)" class="hidden" />
+              </label>
+              <button onclick="openMedModal()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">+ Thêm thuốc mới</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                <tr>
+                  <th class="px-3 py-2.5">Mã thuốc</th>
+                  <th class="px-3 py-2.5">Tên thuốc / vật tư</th>
+                  <th class="px-3 py-2.5 text-center">ĐVT</th>
+                  <th class="px-3 py-2.5 text-center">Ngưỡng tồn ít</th>
+                  <th class="px-3 py-2.5">Hoạt chất / Công dụng</th>
+                  <th class="px-3 py-2.5 text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }
 
     function renderWhOverview(body) {
