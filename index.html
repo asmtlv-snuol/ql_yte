@@ -6,6 +6,7 @@
   <title>THACO AGRI — Quản lý Y tế Khu liên hợp nông nghiệp Snuol</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -239,6 +240,14 @@
   <script>
     const STORAGE_KEY = 'thaco_yte_snuol_v1';
     const UNITS = ['VP5', 'BP1', 'BP2', 'BP3', 'ERC'];
+
+    // --- CẤU HÌNH SUPABASE CLOUD (PHƯƠNG ÁN 1) ---
+    // Thay 2 giá trị bên dưới bằng URL và ANON/PUBLISHABLE KEY trong Project Settings -> API Keys của Supabase
+    const SUPABASE_URL = 'https://akiqljewjasmlqodqrxu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_MsHKhAoGluByPZDC7QrLDw_QcJ24F6Z';
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
     // --- I18N DICTIONARY (VI / KM) ---
     const I18N = {
@@ -538,6 +547,63 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // --- ĐỒNG BỘ DỮ LIỆU TỪ SUPABASE VỀ STATE ---
+    async function syncFromSupabase() {
+      if (!sb) return;
+      try {
+        const [mRes, iRes, cRes, tRes] = await Promise.all([
+          sb.from('medicines').select('*'),
+          sb.from('inventory').select('*'),
+          sb.from('cases').select('*').order('created_at', { ascending: false }),
+          sb.from('tools').select('*')
+        ]);
+        if (!mRes.error && mRes.data) {
+          state.medicines = mRes.data.map(m => ({
+            code: m.code, name: m.name, active: m.active || '', usage: m.usage || '',
+            unit: m.unit, minStock: m.min_stock || 0, expiry: m.expiry || ''
+          }));
+        }
+        if (!iRes.error && iRes.data) {
+          const inv = { MAIN: {}, VP5: {}, BP1: {}, BP2: {}, BP3: {}, ERC: {} };
+          iRes.data.forEach(r => {
+            if (!inv[r.wh_key]) inv[r.wh_key] = {};
+            inv[r.wh_key][r.code] = {
+              open: r.open_qty || 0, inQty: r.in_qty || 0,
+              outQty: r.out_qty || 0, destinations: r.destinations || []
+            };
+          });
+          state.inventory = inv;
+        }
+        if (!cRes.error && cRes.data) {
+          state.cases = cRes.data.map(c => ({
+            id: c.id, unit: c.unit, time: c.case_time, activity: c.activity,
+            name: c.patient_name || '', gender: c.gender || '', birth: c.birth_year || '',
+            dept: c.dept || '', symptom: c.symptom || '', diagnosis: c.diagnosis || '',
+            instruction: c.instruction || '', rx: c.rx || []
+          }));
+        }
+        if (!tRes.error && tRes.data) {
+          state.tools = tRes.data;
+        }
+        saveState();
+        refreshMedDatalist();
+        if (currentUser) renderActiveTab();
+      } catch (err) {
+        console.error('Supabase sync error:', err);
+        showToast('Mất kết nối Supabase, kiểm tra lại Internet!', 'error');
+      }
+    }
+
+    function initSupabaseRealtime() {
+      if (!sb) return;
+      sb.channel('yte-realtime-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'medicines' }, () => syncFromSupabase())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => syncFromSupabase())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, () => syncFromSupabase())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tools' }, () => syncFromSupabase())
+        .subscribe();
     }
 
     function showToast(msg, type = 'success') {
@@ -2183,6 +2249,9 @@
 
     // INIT
     setLang(state.lang || 'vi');
+    if (sb) {
+      initSupabaseRealtime();
+    }
   </script>
 </body>
 </html>
