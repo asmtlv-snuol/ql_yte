@@ -118,6 +118,7 @@
             </button>
           </div>
           <span id="hdr-user-badge" class="text-xs font-semibold bg-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-700"></span>
+          <span id="hdr-sync-status" class="text-[11px] font-bold bg-slate-800/80 text-amber-300 px-2.5 py-1.5 rounded-xl border border-white/15">☁️ Đang kết nối...</span>
           <button type="button" id="btn-open-backup" onclick="openBackupModal()" class="hidden text-xs font-bold bg-sky-700 hover:bg-sky-600 px-3 py-1.5 rounded-xl transition">💾 <span id="lbl-btn-backup">Sao lưu</span></button>
           <button type="button" id="btn-open-perm" onclick="openPermissionModal()" class="hidden text-xs font-bold bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-xl transition">⚙️ <span id="lbl-btn-perm">Phân quyền</span></button>
           <button type="button" onclick="handleLogout()" class="text-xs font-bold bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-xl transition" id="lbl-btn-logout">Đăng xuất</button>
@@ -550,16 +551,28 @@
     }
 
     // --- ĐẨY DỮ LIỆU LÊN SUPABASE (ĐỒNG BỘ TẤT CẢ CÁC MÁY) ---
+    function setSyncBadge(text, cls) {
+      const el = document.getElementById('hdr-sync-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/15 ${cls}`;
+    }
+
     async function pushAllToSupabase() {
-      if (!sb) return;
+      if (!sb) {
+        setSyncBadge('☁️ Chưa cấu hình Supabase', 'bg-rose-800 text-white');
+        return;
+      }
       try {
+        setSyncBadge('☁️ Đang lưu...', 'bg-amber-600 text-white');
         // 1. Medicines
         if (state.medicines.length) {
           const meds = state.medicines.map(m => ({
             code: m.code, name: m.name, active: m.active || '', usage: m.usage || '',
             unit: m.unit || 'Viên', min_stock: Number(m.minStock) || 0, expiry: m.expiry || ''
           }));
-          await sb.from('medicines').upsert(meds, { onConflict: 'code' });
+          const { error } = await sb.from('medicines').upsert(meds, { onConflict: 'code' });
+          if (error) throw new Error('Bảng medicines: ' + error.message);
         }
         // 2. Inventory
         const invRows = [];
@@ -576,7 +589,8 @@
           });
         });
         if (invRows.length) {
-          await sb.from('inventory').upsert(invRows, { onConflict: 'wh_key,code' });
+          const { error } = await sb.from('inventory').upsert(invRows, { onConflict: 'wh_key,code' });
+          if (error) throw new Error('Bảng inventory: ' + error.message);
         }
         // 3. Cases
         if (state.cases.length) {
@@ -586,14 +600,19 @@
             dept: c.dept || '', symptom: c.symptom || '', diagnosis: c.diagnosis || '',
             instruction: c.instruction || '', rx: Array.isArray(c.rx) ? c.rx : []
           }));
-          await sb.from('cases').upsert(caseRows, { onConflict: 'id' });
+          const { error } = await sb.from('cases').upsert(caseRows, { onConflict: 'id' });
+          if (error) throw new Error('Bảng cases: ' + error.message);
         }
         // 4. Tools
         if (state.tools.length) {
-          await sb.from('tools').upsert(state.tools, { onConflict: 'code' });
+          const { error } = await sb.from('tools').upsert(state.tools, { onConflict: 'code' });
+          if (error) throw new Error('Bảng tools: ' + error.message);
         }
+        setSyncBadge('☁️ Đã đồng bộ Supabase', 'bg-emerald-700 text-white');
       } catch (err) {
         console.error('Supabase push error:', err);
+        setSyncBadge('⚠️ Lỗi lưu Supabase', 'bg-rose-700 text-white');
+        showToast('Lỗi lưu Supabase: ' + err.message, 'error');
       }
     }
 
