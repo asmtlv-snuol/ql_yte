@@ -94,8 +94,10 @@
     <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-40">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="text-sm sm:text-base font-extrabold tracking-wide" id="app-header-title">THACO AGRI — QUẢN LÝ Y TẾ SNUOL</h1>
-          <p class="text-[11px] text-emerald-200" id="app-header-sub">Khu liên hợp nông nghiệp Snuol</p>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide" id="app-header-title">THACO AGRI</h1>
+          <p class="text-xs font-bold tracking-wide text-emerald-50" id="app-header-complex">KHU LIÊN HỢP NÔNG NGHIỆP SNUOL</p>
+          <p class="text-xs font-bold tracking-wide text-amber-300" id="app-header-unit">QUẢN LÝ Y TẾ</p>
+          <p class="text-[11px] text-emerald-200" id="app-header-sub">Hỗ trợ công tác quản lý y tế tại đơn vị</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <!-- 2 FLAG LANGUAGE SWITCHER -->
@@ -241,8 +243,10 @@
     // --- I18N DICTIONARY (VI / KM) ---
     const I18N = {
       vi: {
-        appTitle: 'THACO AGRI — QUẢN LÝ Y TẾ SNUOL',
-        appSub: 'Khu liên hợp nông nghiệp Snuol',
+        appTitle: 'THACO AGRI',
+        appComplex: 'KHU LIÊN HỢP NÔNG NGHIỆP SNUOL',
+        appUnit: 'QUẢN LÝ Y TẾ',
+        appSub: 'Hỗ trợ công tác quản lý y tế tại đơn vị',
         loginSub: 'QUẢN LÝ Y TẾ KHU LIÊN HỢP NÔNG NGHIỆP SNUOL',
         loginDesc: 'Hệ thống theo dõi công tác khám chữa bệnh & thống kê',
         loginId: 'ID đăng nhập *',
@@ -350,8 +354,10 @@
         btnEdit: 'Sửa'
       },
       km: {
-        appTitle: 'THACO AGRI — ការគ្រប់គ្រងសុខាភិបាល ស្នួល',
-        appSub: 'កសិដ្ឋានចម្រុះកសិកម្ម ស្នួល',
+        appTitle: 'THACO AGRI',
+        appComplex: 'កសិដ្ឋានចម្រុះកសិកម្ម ស្នួល',
+        appUnit: 'ការគ្រប់គ្រងសុខាភិបាល',
+        appSub: 'គាំទ្រការងារគ្រប់គ្រងសុខាភិបាលនៅតាមអង្គភាព',
         loginSub: 'ការគ្រប់គ្រងសុខាភិបាល កសិដ្ឋានចម្រុះកសិកម្ម ស្នួល',
         loginDesc: 'ប្រព័ន្ធតាមដានការងារពិនិត្យព្យាបាលជំងឺ និងស្ថិតិ',
         loginId: 'លេខសម្គាល់ចូលប្រព័ន្ធ (ID) *',
@@ -594,6 +600,8 @@
         'btn-login-submit': 'loginBtn',
         'lbl-login-note': 'loginNote',
         'app-header-title': 'appTitle',
+        'app-header-complex': 'appComplex',
+        'app-header-unit': 'appUnit',
         'app-header-sub': 'appSub',
         'lbl-btn-backup': 'backup',
         'lbl-btn-perm': 'perm',
