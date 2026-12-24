@@ -314,6 +314,7 @@
         mainStock: 'Tồn tổng',
         colCode: 'Mã',
         colName: 'Tên thuốc',
+        colUsageInfo: 'Công dụng',
         colOpen: 'Tồn đầu kỳ',
         colIn: 'Tổng nhập',
         colOut: 'Tổng xuất',
@@ -328,6 +329,9 @@
         whOvSubStock: 'Tổng tồn các Kho phụ',
         whOvLowStock: 'Mã tồn ít ở Kho tổng',
         whOvTableTitle: 'Tổng hợp tồn kho toàn khu liên hợp',
+        whOvToolsCount: 'Tổng danh mục CCDC',
+        whOvToolsQty: 'Tổng số lượng CCDC',
+        whOvToolsTableTitle: 'Tổng hợp Công cụ dụng cụ Y tế toàn khu liên hợp',
         alertExpTitle: 'Thuốc sắp hết hạn / Đã hết hạn (≤ 60 ngày)',
         alertLowTitle: 'Cảnh báo tồn kho ít (≤ Ngưỡng tối thiểu)',
         toolFormTitle: 'Khai báo Công cụ dụng cụ Y tế',
@@ -419,6 +423,7 @@
         mainStock: 'ស្តុកធំ',
         colCode: 'កូដ',
         colName: 'ឈ្មោះថ្នាំ',
+        colUsageInfo: 'គុណប្រយោជន៍ / ការប្រើប្រាស់',
         colOpen: 'ស្តុកដើមគ្រា',
         colIn: 'នាំចូលសរុប',
         colOut: 'នាំចេញសរុប',
@@ -433,6 +438,9 @@
         whOvSubStock: 'ស្តុកឃ្លាំងរងសរុប',
         whOvLowStock: 'ថ្នាំស្តុកតិចនៅឃ្លាំងធំ',
         whOvTableTitle: 'សរុបស្តុកឱសថទូទាំងកសិដ្ឋាន',
+        whOvToolsCount: 'បញ្ជីឧបករណ៍ពេទ្យសរុប',
+        whOvToolsQty: 'ចំនួនឧបករណ៍ពេទ្យសរុប',
+        whOvToolsTableTitle: 'សរុបឧបករណ៍ និងសម្ភារៈពេទ្យទូទាំងកសិដ្ឋាន',
         alertExpTitle: 'ឱសថជិតផុតកំណត់ / ផុតកំណត់ (≤ 60 ថ្ងៃ)',
         alertLowTitle: 'ការព្រមានស្តុកតិច (≤ កម្រិតអប្បបរមា)',
         toolFormTitle: 'ប្រកាសឧបករណ៍ និងសម្ភារៈពេទ្យ',
@@ -466,9 +474,9 @@
         { id: 'user_kho', name: 'Thủ kho thuốc', pw: '123456', role: 'USER', allowedTags: ['WH'] }
       ],
       medicines: [
-        { code: 'TH001', name: 'Paracetamol 500mg', active: 'Paracetamol', unit: 'Viên', minStock: 100, expiry: '2027-06-30' },
-        { code: 'TH002', name: 'Amoxicillin 500mg', active: 'Amoxicillin', unit: 'Viên', minStock: 50, expiry: '2027-01-20' },
-        { code: 'TH003', name: 'Oresol 245', active: 'Electrolytes', unit: 'Gói', minStock: 40, expiry: '2026-12-31' }
+        { code: 'TH001', name: 'Paracetamol 500mg', active: 'Paracetamol', usage: 'Giảm đau, hạ sốt', unit: 'Viên', minStock: 100, expiry: '2027-06-30' },
+        { code: 'TH002', name: 'Amoxicillin 500mg', active: 'Amoxicillin', usage: 'Kháng sinh trị nhiễm khuẩn', unit: 'Viên', minStock: 50, expiry: '2027-01-20' },
+        { code: 'TH003', name: 'Oresol 245', active: 'Electrolytes', usage: 'Bù nước và điện giải', unit: 'Gói', minStock: 40, expiry: '2026-12-31' }
       ],
       inventory: {
         MAIN: {
@@ -508,6 +516,8 @@
     let rxRows = [];
     let editingToolCode = null;
     let backupDirHandle = null;
+    let dashFilterMode = 'ALL'; // ALL | DAY | MONTH | YEAR
+    let dashFilterValue = '';
 
     function loadState() {
       try {
@@ -848,27 +858,96 @@
     }
 
     // --- DASHBOARD TAB ---
+    function parseCaseDate(timeStr) {
+      // Hỗ trợ định dạng "HH:MM dd/mm/yyyy" hoặc "dd/mm/yyyy" hoặc "yyyy-mm-dd"
+      if (!timeStr) return null;
+      const m1 = String(timeStr).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m1) {
+        const d = String(m1[1]).padStart(2, '0');
+        const mo = String(m1[2]).padStart(2, '0');
+        const y = m1[3];
+        return { day: `${y}-${mo}-${d}`, month: `${y}-${mo}`, year: y };
+      }
+      const m2 = String(timeStr).match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m2) {
+        const y = m2[1];
+        const mo = String(m2[2]).padStart(2, '0');
+        const d = String(m2[3]).padStart(2, '0');
+        return { day: `${y}-${mo}-${d}`, month: `${y}-${mo}`, year: y };
+      }
+      return null;
+    }
+
+    function getFilteredDashboardCases() {
+      if (dashFilterMode === 'ALL' || !dashFilterValue) return state.cases;
+      return state.cases.filter(c => {
+        const p = parseCaseDate(c.time);
+        if (!p) return false;
+        if (dashFilterMode === 'DAY') return p.day === dashFilterValue;
+        if (dashFilterMode === 'MONTH') return p.month === dashFilterValue;
+        if (dashFilterMode === 'YEAR') return p.year === String(dashFilterValue);
+        return true;
+      });
+    }
+
+    function setDashFilterMode(mode) {
+      dashFilterMode = mode;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      if (mode === 'DAY') dashFilterValue = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      else if (mode === 'MONTH') dashFilterValue = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+      else if (mode === 'YEAR') dashFilterValue = String(now.getFullYear());
+      else dashFilterValue = '';
+      renderActiveTab();
+    }
+
+    function setDashFilterValue(val) {
+      dashFilterValue = val;
+      renderActiveTab();
+    }
+
     function getDashboardSummaryRows() {
       const mainTotal = state.medicines.reduce((s, m) => s + getStock('MAIN', m.code), 0);
       const subTotal = UNITS.reduce((sum, u) => sum + state.medicines.reduce((s, m) => s + getStock(u, m.code), 0), 0);
       const toolTotal = state.tools.reduce((s, t) => s + (Number(t.qty) || 0), 0);
+      const filteredCases = getFilteredDashboardCases();
       const rows = [
-        { item: tr('whOvTotalMeds'), value: state.medicines.length, unit: tr('colCode') },
-        { item: tr('whOvMainStock'), value: mainTotal, unit: tr('colUnit') },
-        { item: tr('whOvSubStock'), value: subTotal, unit: tr('colUnit') }
+        { stt: '1', item: tr('whOvTotalMeds'), value: state.medicines.length, unit: tr('colCode'), isSub: false },
+        { stt: '2', item: tr('whOvMainStock'), value: mainTotal, unit: tr('colUnit'), isSub: false },
+        { stt: '3', item: tr('whOvSubStock'), value: subTotal, unit: tr('colUnit'), isSub: false }
       ];
+      const subActivities = [
+        { label: state.lang === 'km' ? tr('actInitial') : 'Khám chữa bệnh thông thường', match: 'Khám chữa bệnh ban đầu' },
+        { label: tr('actEmergency'), match: 'Cấp cứu' },
+        { label: tr('actFirstAid'), match: 'Sơ cứu' },
+        { label: tr('actSupply'), match: 'Xuất vật tư y tế' }
+      ];
+      let sttIdx = 4;
       UNITS.forEach(u => {
-        rows.push({ item: `${tr('tabCase')} ${u}`, value: state.cases.filter(c => c.unit === u).length, unit: 'Lượt' });
+        const unitCases = filteredCases.filter(c => c.unit === u);
+        rows.push({ stt: String(sttIdx), item: `${tr('tabCase')} ${u}`, value: unitCases.length, unit: 'Lượt', isSub: false });
+        if (sttIdx >= 4 && sttIdx <= 8) {
+          subActivities.forEach((act, sIdx) => {
+            const cnt = unitCases.filter(c => c.activity === act.match).length;
+            rows.push({
+              stt: `${sttIdx}.${sIdx + 1}`,
+              item: act.label,
+              value: cnt,
+              unit: 'Lượt',
+              isSub: true
+            });
+          });
+        }
+        sttIdx++;
       });
-      rows.push({ item: tr('kpiTools'), value: toolTotal, unit: 'Cái' });
-      rows.push({ item: tr('kpiUsers'), value: state.users.length, unit: 'ID' });
+      rows.push({ stt: '9', item: tr('kpiTools'), value: toolTotal, unit: 'Cái', isSub: false });
       return rows;
     }
 
     function exportDashboardExcel() {
-      const rows = getDashboardSummaryRows().map((r, i) => ({
-        STT: i + 1,
-        'Hạng mục': r.item,
+      const rows = getDashboardSummaryRows().map(r => ({
+        STT: r.stt,
+        'Hạng mục': r.isSub ? `   - ${r.item}` : r.item,
         'Số lượng / Giá trị': r.value,
         'Đơn vị tính': r.unit
       }));
@@ -880,53 +959,89 @@
     }
 
     function renderDashboard(el) {
-      const toolTotal = state.tools.reduce((s, t) => s + (Number(t.qty) || 0), 0);
+      const filteredCases = getFilteredDashboardCases();
+      const cntInitial = filteredCases.filter(c => c.activity === 'Khám chữa bệnh ban đầu').length;
+      const cntEmergency = filteredCases.filter(c => c.activity === 'Cấp cứu').length;
+      const cntFirstAid = filteredCases.filter(c => c.activity === 'Sơ cứu').length;
+      const cntSupply = filteredCases.filter(c => c.activity === 'Xuất vật tư y tế').length;
       const rows = getDashboardSummaryRows();
+
+      const lblInitial = state.lang === 'km' ? tr('actInitial') : 'Khám chữa bệnh thông thường';
+      const lblAll = state.lang === 'km' ? 'ទាំងអស់' : 'Tất cả';
+      const lblDay = state.lang === 'km' ? 'ថ្ងៃ' : 'Ngày';
+      const lblMonth = state.lang === 'km' ? 'ខែ' : 'Tháng';
+      const lblYear = state.lang === 'km' ? 'ឆ្នាំ' : 'Năm';
+
+      let valueInputHtml = '';
+      if (dashFilterMode === 'DAY') {
+        valueInputHtml = `<input type="date" value="${dashFilterValue}" onchange="setDashFilterValue(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-600" />`;
+      } else if (dashFilterMode === 'MONTH') {
+        valueInputHtml = `<input type="month" value="${dashFilterValue}" onchange="setDashFilterValue(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-600" />`;
+      } else if (dashFilterMode === 'YEAR') {
+        valueInputHtml = `<input type="number" min="2020" max="2035" value="${dashFilterValue}" onchange="setDashFilterValue(this.value)" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-600" />`;
+      }
+
       el.innerHTML = `
+        <div class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-700">📅 ${state.lang === 'km' ? 'ច្រោះស្ថិតិតាម៖' : 'Thống kê theo:'}</span>
+            <select onchange="setDashFilterMode(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-slate-50 outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="ALL" ${dashFilterMode === 'ALL' ? 'selected' : ''}>${lblAll}</option>
+              <option value="DAY" ${dashFilterMode === 'DAY' ? 'selected' : ''}>${lblDay}</option>
+              <option value="MONTH" ${dashFilterMode === 'MONTH' ? 'selected' : ''}>${lblMonth}</option>
+              <option value="YEAR" ${dashFilterMode === 'YEAR' ? 'selected' : ''}>${lblYear}</option>
+            </select>
+            ${valueInputHtml}
+          </div>
+          <span class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+            ${state.lang === 'km' ? 'សរុបករណី៖' : 'Tổng lượt:'} <strong>${filteredCases.length}</strong>
+          </span>
+        </div>
+
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500">${tr('kpiMeds')}</p>
-            <p class="text-2xl font-extrabold text-emerald-800 mt-1">${state.medicines.length}</p>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200">
+            <p class="text-xs font-semibold text-emerald-800">${lblInitial}</p>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${cntInitial}</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500">${tr('kpiCases')}</p>
-            <p class="text-2xl font-extrabold text-blue-700 mt-1">${state.cases.length}</p>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200">
+            <p class="text-xs font-semibold text-rose-700">${tr('actEmergency')}</p>
+            <p class="text-2xl font-extrabold text-rose-600 mt-1">${cntEmergency}</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500">${tr('kpiTools')}</p>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1">${toolTotal}</p>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
+            <p class="text-xs font-semibold text-amber-800">${tr('actFirstAid')}</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">${cntFirstAid}</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-            <p class="text-xs font-semibold text-slate-500">${tr('kpiUsers')}</p>
-            <p class="text-2xl font-extrabold text-slate-800 mt-1">${state.users.length}</p>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-200">
+            <p class="text-xs font-semibold text-blue-800">${tr('actSupply')}</p>
+            <p class="text-2xl font-extrabold text-blue-700 mt-1">${cntSupply}</p>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-bold text-slate-800 text-sm">${tr('summaryTitle')}</h2>
+          <div class="px-3.5 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-slate-800 text-xs">${tr('summaryTitle')}</h2>
             <div class="flex gap-2 no-print">
-              <button type="button" onclick="exportDashboardExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">📥 ${tr('exportExcel')}</button>
-              <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">🖨️ ${tr('exportPdf')}</button>
+              <button type="button" onclick="exportDashboardExcel()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold">📥 ${tr('exportExcel')}</button>
+              <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold">🖨️ ${tr('exportPdf')}</button>
             </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+          <div class="overflow-x-auto p-2.5">
+            <table class="w-full text-[11px] leading-tight text-left border-collapse border border-slate-400">
+              <thead class="bg-emerald-50 text-emerald-950 uppercase">
                 <tr>
-                  <th class="p-3 w-16">${tr('colStt')}</th>
-                  <th class="p-3">${tr('colItem')}</th>
-                  <th class="p-3 text-right">${tr('colValue')}</th>
-                  <th class="p-3 text-right">${tr('colUnit')}</th>
+                  <th class="px-2 py-1.5 w-14 text-center border border-slate-400 font-bold">${tr('colStt')}</th>
+                  <th class="px-2.5 py-1.5 border border-slate-400 font-bold">${tr('colItem')}</th>
+                  <th class="px-2.5 py-1.5 w-32 text-right border border-slate-400 font-bold">${tr('colValue')}</th>
+                  <th class="px-2.5 py-1.5 w-28 text-right border border-slate-400 font-bold">${tr('colUnit')}</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${rows.map((r, i) => `
-                  <tr>
-                    <td class="p-3 text-slate-500">${i + 1}</td>
-                    <td class="p-3 font-medium text-slate-800">${r.item}</td>
-                    <td class="p-3 text-right font-bold text-emerald-800">${r.value}</td>
-                    <td class="p-3 text-right text-slate-500">${r.unit}</td>
+              <tbody>
+                ${rows.map(r => `
+                  <tr class="${r.isSub ? 'bg-slate-50/70 text-slate-600' : 'bg-white text-slate-900 font-semibold'} hover:bg-amber-50/40">
+                    <td class="px-2 py-1 text-center border border-slate-300 ${r.isSub ? 'text-slate-500' : 'font-bold text-slate-700'}">${r.stt}</td>
+                    <td class="px-2.5 py-1 border border-slate-300 ${r.isSub ? 'pl-6 italic' : ''}">${r.isSub ? '↳ ' : ''}${r.item}</td>
+                    <td class="px-2.5 py-1 text-right border border-slate-300 ${r.isSub ? 'font-semibold text-blue-700' : 'font-bold text-emerald-800'}">${r.value}</td>
+                    <td class="px-2.5 py-1 text-right border border-slate-300 text-slate-500">${r.unit}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -1239,8 +1354,10 @@
       const mainTotal = state.medicines.reduce((s, m) => s + getStock('MAIN', m.code), 0);
       const subTotal = UNITS.reduce((sum, u) => sum + state.medicines.reduce((s, m) => s + getStock(u, m.code), 0), 0);
       const lowMain = state.medicines.filter(m => getStock('MAIN', m.code) <= m.minStock).length;
+      const toolTypes = state.tools.length;
+      const toolQtyTotal = state.tools.reduce((s, t) => s + (Number(t.qty) || 0), 0);
       body.innerHTML = `
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
             <p class="text-xs text-slate-500 font-semibold">${tr('whOvTotalMeds')}</p>
             <p class="text-2xl font-extrabold text-emerald-800 mt-1">${state.medicines.length}</p>
@@ -1256,6 +1373,14 @@
           <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200 shadow-sm">
             <p class="text-xs text-rose-700 font-semibold">${tr('whOvLowStock')}</p>
             <p class="text-2xl font-extrabold text-rose-700 mt-1">${lowMain}</p>
+          </div>
+          <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 shadow-sm">
+            <p class="text-xs text-amber-800 font-semibold">${tr('whOvToolsCount')}</p>
+            <p class="text-2xl font-extrabold text-amber-700 mt-1">${toolTypes}</p>
+          </div>
+          <div class="bg-sky-50 rounded-2xl p-4 border border-sky-200 shadow-sm">
+            <p class="text-xs text-sky-800 font-semibold">${tr('whOvToolsQty')}</p>
+            <p class="text-2xl font-extrabold text-sky-700 mt-1">${toolQtyTotal}</p>
           </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -1283,15 +1408,45 @@
             </table>
           </div>
         </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 font-bold text-sm text-amber-900">🛠️ ${tr('whOvToolsTableTitle')}</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                <tr>
+                  <th class="p-3">${tr('colToolCode')}</th>
+                  <th class="p-3">${tr('colToolName')}</th>
+                  <th class="p-3">${tr('colCategory')}</th>
+                  <th class="p-3 text-right">Kho tổng</th>
+                  ${UNITS.map(u => `<th class="p-3 text-right">${u}</th>`).join('')}
+                  <th class="p-3 text-right">${tr('colQty')}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.tools.length ? state.tools.map(t => `
+                  <tr>
+                    <td class="p-3 font-bold text-amber-700">${t.code}</td>
+                    <td class="p-3 font-medium">${t.name}</td>
+                    <td class="p-3 text-slate-500">${t.category}</td>
+                    <td class="p-3 text-right font-bold text-emerald-700">${t.location === 'Kho tổng' ? t.qty : 0}</td>
+                    ${UNITS.map(u => `<td class="p-3 text-right">${t.location === u ? t.qty : 0}</td>`).join('')}
+                    <td class="p-3 text-right font-extrabold text-slate-800">${t.qty}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="${5 + UNITS.length}" class="p-4 text-center text-slate-400">Chưa có thiết bị</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
       `;
     }
 
     function renderWhCatalog(body) {
       body.innerHTML = `
-        <form onsubmit="handleAddMedicine(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <form onsubmit="handleAddMedicine(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
           <input id="cat-code" type="text" required placeholder="Mã (VD: TH004)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
           <input id="cat-name" type="text" required placeholder="Tên thuốc / vật tư" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
           <input id="cat-active" type="text" placeholder="Hoạt chất" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+          <input id="cat-usage" type="text" placeholder="${tr('colUsageInfo')}" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
           <input id="cat-unit" type="text" required placeholder="ĐVT (Viên, Gói...)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
           <input id="cat-min" type="number" min="0" value="20" placeholder="Ngưỡng tồn ít" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
           <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">+ Thêm thuốc</button>
@@ -1303,6 +1458,7 @@
                 <th class="p-3">${tr('colCode')}</th>
                 <th class="p-3">${tr('colName')}</th>
                 <th class="p-3">${tr('colActive')}</th>
+                <th class="p-3">${tr('colUsageInfo')}</th>
                 <th class="p-3">${tr('colUnit')}</th>
                 <th class="p-3 text-right">${tr('colMin')}</th>
               </tr>
@@ -1313,6 +1469,7 @@
                   <td class="p-3 font-bold text-emerald-800">${m.code}</td>
                   <td class="p-3">${m.name}</td>
                   <td class="p-3">${m.active || '-'}</td>
+                  <td class="p-3 text-slate-600">${m.usage || '-'}</td>
                   <td class="p-3">${m.unit}</td>
                   <td class="p-3 text-right">${m.minStock}</td>
                 </tr>
@@ -1334,6 +1491,7 @@
         code,
         name: document.getElementById('cat-name').value.trim(),
         active: document.getElementById('cat-active').value.trim(),
+        usage: document.getElementById('cat-usage').value.trim(),
         unit: document.getElementById('cat-unit').value.trim(),
         minStock: Number(document.getElementById('cat-min').value) || 0,
         expiry: ''
