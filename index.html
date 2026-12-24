@@ -255,7 +255,7 @@
         tabDash: 'Tổng quan',
         tabCase: 'Sổ khám',
         tabWh: 'Kho thuốc & vật tư y tế',
-        whOverview: 'Tổng quan Kho thuốc',
+        whOverview: 'Tổng quan',
         whCatalog: 'Danh mục thuốc',
         whImport: 'Nhập kho tổng & Điều chuyển',
         whMain: 'Xuất nhập tồn Kho tổng',
@@ -364,7 +364,7 @@
         tabDash: 'ទិដ្ឋភាពទូទៅ',
         tabCase: 'សៀវភៅពិនិត្យជំងឺ',
         tabWh: 'ឃ្លាំងឱសថ និងសម្ភារៈពេទ្យ',
-        whOverview: 'ទិដ្ឋភាពទូទៅឃ្លាំងឱសថ',
+        whOverview: 'ទិដ្ឋភាពទូទៅ',
         whCatalog: 'បញ្ជីឱសថ',
         whImport: 'នាំចូលឃ្លាំងធំ និងផ្ទេរ',
         whMain: 'របាយការណ៍ឃ្លាំងធំ',
@@ -1442,14 +1442,25 @@
 
     function renderWhCatalog(body) {
       body.innerHTML = `
-        <form onsubmit="handleAddMedicine(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-          <input id="cat-code" type="text" required placeholder="Mã (VD: TH004)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-          <input id="cat-name" type="text" required placeholder="Tên thuốc / vật tư" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-          <input id="cat-active" type="text" placeholder="Hoạt chất" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-          <input id="cat-usage" type="text" placeholder="${tr('colUsageInfo')}" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-          <input id="cat-unit" type="text" required placeholder="ĐVT (Viên, Gói...)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-          <input id="cat-min" type="number" min="0" value="20" placeholder="Ngưỡng tồn ít" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">+ Thêm thuốc</button>
+        <form onsubmit="handleAddMedicine(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-emerald-900">💊 ${tr('whCatalog')}</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadCatalogTemplate()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">📥 ${tr('tplXlsx')}</button>
+              <label class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+                📤 ${tr('upload')} <input type="file" accept=".xlsx,.xls" onchange="handleCatalogExcelUpload(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+            <input id="cat-code" type="text" required placeholder="Mã (VD: TH004)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+            <input id="cat-name" type="text" required placeholder="Tên thuốc / vật tư" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+            <input id="cat-active" type="text" placeholder="Hoạt chất" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+            <input id="cat-usage" type="text" placeholder="${tr('colUsageInfo')}" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+            <input id="cat-unit" type="text" required placeholder="ĐVT (Viên, Gói...)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+            <input id="cat-min" type="number" min="0" value="20" placeholder="Ngưỡng tồn ít" class="px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">+ Thêm thuốc</button>
+          </div>
         </form>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <table class="w-full text-xs text-left">
@@ -1500,6 +1511,54 @@
       refreshMedDatalist();
       renderActiveTab();
       showToast(`Đã thêm mã thuốc ${code}!`);
+    }
+
+    function downloadCatalogTemplate() {
+      const ws = XLSX.utils.json_to_sheet([
+        { 'Mã thuốc': 'TH004', 'Tên thuốc': 'Ibuprofen 400mg', 'Hoạt chất': 'Ibuprofen', 'Công dụng': 'Giảm đau, kháng viêm', 'ĐVT': 'Viên', 'Ngưỡng tồn ít': 30, 'HSD (yyyy-mm-dd)': '2027-12-31' }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'DanhMucThuoc');
+      XLSX.writeFile(wb, 'mau_danh_muc_thuoc.xlsx');
+    }
+
+    function handleCatalogExcelUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+          let added = 0, skipped = 0;
+          rows.forEach(r => {
+            const code = String(r['Mã thuốc'] || '').trim().toUpperCase();
+            const name = String(r['Tên thuốc'] || '').trim();
+            if (!code || !name || state.medicines.some(m => m.code === code)) {
+              skipped++;
+              return;
+            }
+            state.medicines.push({
+              code,
+              name,
+              active: String(r['Hoạt chất'] || '').trim(),
+              usage: String(r['Công dụng'] || '').trim(),
+              unit: String(r['ĐVT'] || 'Viên').trim(),
+              minStock: Number(r['Ngưỡng tồn ít']) || 0,
+              expiry: String(r['HSD (yyyy-mm-dd)'] || '').trim()
+            });
+            added++;
+          });
+          saveState();
+          refreshMedDatalist();
+          renderActiveTab();
+          showToast(`Đã nhập ${added} mã thuốc (bỏ qua ${skipped} dòng trùng/thiếu)!`);
+        } catch (err) {
+          showToast('File Excel không hợp lệ!', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function renderWhImportTransfer(body) {
@@ -1629,29 +1688,60 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = evt => {
-        const wb = XLSX.read(evt.target.result, { type: 'array' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-        let ok = 0, skip = 0;
-        rows.forEach(r => {
-          const code = String(r['Mã thuốc'] || '').trim().toUpperCase();
-          const unit = String(r['Đơn vị nhận'] || '').trim().toUpperCase();
-          const qty = Number(r['Số lượng chuyển'] || 0);
-          if (!code || !UNITS.includes(unit) || qty <= 0) { skip++; return; }
-          const avail = getStock('MAIN', code);
-          if (qty > avail) { skip++; return; }
-          const mainRec = ensureInvRecord('MAIN', code);
-          mainRec.outQty = (Number(mainRec.outQty) || 0) + qty;
-          if (!Array.isArray(mainRec.destinations)) mainRec.destinations = [];
-          if (!mainRec.destinations.includes(unit)) mainRec.destinations.push(unit);
-          const subRec = ensureInvRecord(unit, code);
-          subRec.inQty = (Number(subRec.inQty) || 0) + qty;
-          ok++;
-        });
-        saveState();
-        renderActiveTab();
-        showToast(`Đã điều chuyển ${ok} dòng (bỏ qua ${skip} dòng)!`);
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+          let count = 0;
+          rows.forEach(r => {
+            const code = String(r['Mã thuốc'] || '').trim().toUpperCase();
+            const unit = String(r['Đơn vị nhận'] || '').trim().toUpperCase();
+            const date = String(r['Ngày chuyển'] || todayISO()).trim();
+            const qty = Number(r['Số lượng chuyển'] || 0);
+            if (!code || !UNITS.includes(unit) || qty <= 0) return;
+            const avail = getStock('MAIN', code);
+            if (qty > avail) return;
+            const mainRec = ensureInvRecord('MAIN', code);
+            mainRec.outQty = (Number(mainRec.outQty) || 0) + qty;
+            if (!Array.isArray(mainRec.destinations)) mainRec.destinations = [];
+            if (!mainRec.destinations.includes(unit)) mainRec.destinations.push(unit);
+            const subRec = ensureInvRecord(unit, code);
+            subRec.inQty = (Number(subRec.inQty) || 0) + qty;
+            state.transferLogs.unshift({ time: formatNow(), date, code, unit, qty });
+            count++;
+          });
+          saveState();
+          renderActiveTab();
+          showToast(`Đã điều chuyển ${count} dòng từ Excel!`);
+        } catch (err) {
+          showToast('File Excel điều chuyển không hợp lệ!', 'error');
+        }
+        e.target.value = '';
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    function exportLedgerExcel(whKey) {
+      const isMain = whKey === 'MAIN';
+      const rows = state.medicines.map(m => {
+        const rec = (state.inventory[whKey] && state.inventory[whKey][m.code]) || { open: 0, inQty: 0, outQty: 0, destinations: [] };
+        const close = (Number(rec.open) || 0) + (Number(rec.inQty) || 0) - (Number(rec.outQty) || 0);
+        const obj = {
+          'Mã thuốc': m.code,
+          'Tên thuốc': m.name,
+          'ĐVT': m.unit,
+          'Tồn đầu kỳ': rec.open || 0,
+          'Tổng nhập': rec.inQty || 0,
+          'Tổng xuất': rec.outQty || 0
+        };
+        if (isMain) obj['Nơi nhận'] = (rec.destinations || []).join(', ') || '-';
+        obj['Tồn cuối kỳ'] = close;
+        return obj;
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, isMain ? 'XNT_KhoTong' : `XNT_${whKey}`);
+      XLSX.writeFile(wb, isMain ? 'xuat_nhap_ton_kho_tong.xlsx' : `xuat_nhap_ton_${whKey}.xlsx`);
+      showToast(`Đã xuất file Excel Xuất nhập tồn ${isMain ? 'Kho tổng' : whKey}!`);
     }
 
     function renderWhLedger(body, whKey) {
@@ -1659,8 +1749,12 @@
       const isAdmin = currentUser && currentUser.role === 'ADMIN';
       body.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-sm text-slate-800">${isMain ? tr('whMain') : `${tr('subInvTitle')} ${whKey}`}</h3>
+            <div class="flex gap-2 no-print">
+              <button type="button" onclick="exportLedgerExcel('${whKey}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold">📥 ${tr('exportExcel')}</button>
+              <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold">🖨️ ${tr('exportPdf')}</button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
