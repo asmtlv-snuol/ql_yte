@@ -783,11 +783,42 @@
     }
 
     // --- AUTH & PERMISSIONS ---
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const id = document.getElementById('login-id').value.trim();
       const pw = document.getElementById('login-pw').value;
       const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('btn-login-submit');
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Đang kiểm tra...';
+      }
+
+      // Luôn tải danh sách tài khoản mới nhất từ Supabase trước khi đối chiếu
+      if (sb) {
+        try {
+          const { data, error } = await sb.from('app_users').select('*');
+          if (!error && data && data.length > 0) {
+            state.users = data.map(u => ({
+              id: u.id,
+              name: u.name,
+              pw: u.pw,
+              role: u.role,
+              allowedTags: Array.isArray(u.allowed_tags) ? u.allowed_tags : ['DASH']
+            }));
+            _origSaveState();
+          }
+        } catch (err) {
+          console.error('Lỗi tải app_users khi đăng nhập:', err);
+        }
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = tr('loginBtn');
+      }
+
       const user = state.users.find(u => u.id === id && u.pw === pw);
       if (!user) {
         errEl.textContent = 'Sai ID hoặc mật khẩu.';
