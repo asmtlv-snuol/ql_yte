@@ -642,7 +642,8 @@
         if (!tRes.error && tRes.data) {
           state.tools = tRes.data;
         }
-        saveState();
+        // Chỉ lưu xuống localStorage, KHÔNG gọi saveState() để tránh vòng lặp đẩy ngược lên Supabase
+        _origSaveState();
         refreshMedDatalist();
         if (currentUser) renderActiveTab();
       } catch (err) {
@@ -2305,7 +2306,11 @@
     // INIT
     setLang(state.lang || 'vi');
     if (sb) {
-      initSupabaseRealtime();
+      // Tải dữ liệu mới nhất từ Supabase ngay khi mở trang, sau đó bật nghe Realtime
+      syncFromSupabase().then(() => {
+        pushAllToSupabase();
+        initSupabaseRealtime();
+      });
     }
   </script>
 </body>
