@@ -1480,6 +1480,7 @@
                 <th class="p-3">${tr('colUsageInfo')}</th>
                 <th class="p-3">${tr('colUnit')}</th>
                 <th class="p-3 text-right">${tr('colMin')}</th>
+                <th class="p-3 text-center">${tr('colDel')}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -1491,12 +1492,23 @@
                   <td class="p-3 text-slate-600">${m.usage || '-'}</td>
                   <td class="p-3">${m.unit}</td>
                   <td class="p-3 text-right">${m.minStock}</td>
+                  <td class="p-3 text-center">
+                    <button type="button" onclick="deleteMedicine('${m.code}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition" title="${tr('colDel')}">🗑️ ${tr('colDel')}</button>
+                  </td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         </div>
       `;
+    }
+
+    function deleteMedicine(code) {
+      state.medicines = state.medicines.filter(m => m.code !== code);
+      saveState();
+      refreshMedDatalist();
+      renderActiveTab();
+      showToast(`Đã xóa mã thuốc ${code}!`);
     }
 
     function handleAddMedicine(e) {
