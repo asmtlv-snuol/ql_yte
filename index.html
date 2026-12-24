@@ -549,6 +549,61 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    // --- ĐẨY DỮ LIỆU LÊN SUPABASE (ĐỒNG BỘ TẤT CẢ CÁC MÁY) ---
+    async function pushAllToSupabase() {
+      if (!sb) return;
+      try {
+        // 1. Medicines
+        if (state.medicines.length) {
+          const meds = state.medicines.map(m => ({
+            code: m.code, name: m.name, active: m.active || '', usage: m.usage || '',
+            unit: m.unit || 'Viên', min_stock: Number(m.minStock) || 0, expiry: m.expiry || ''
+          }));
+          await sb.from('medicines').upsert(meds, { onConflict: 'code' });
+        }
+        // 2. Inventory
+        const invRows = [];
+        Object.entries(state.inventory || {}).forEach(([whKey, codes]) => {
+          Object.entries(codes || {}).forEach(([code, rec]) => {
+            if (!state.medicines.some(m => m.code === code)) return;
+            invRows.push({
+              wh_key: whKey, code,
+              open_qty: Number(rec.open) || 0,
+              in_qty: Number(rec.inQty) || 0,
+              out_qty: Number(rec.outQty) || 0,
+              destinations: Array.isArray(rec.destinations) ? rec.destinations : []
+            });
+          });
+        });
+        if (invRows.length) {
+          await sb.from('inventory').upsert(invRows, { onConflict: 'wh_key,code' });
+        }
+        // 3. Cases
+        if (state.cases.length) {
+          const caseRows = state.cases.map(c => ({
+            id: c.id, unit: c.unit, case_time: c.time, activity: c.activity,
+            patient_name: c.name || '', gender: c.gender || '', birth_year: c.birth || '',
+            dept: c.dept || '', symptom: c.symptom || '', diagnosis: c.diagnosis || '',
+            instruction: c.instruction || '', rx: Array.isArray(c.rx) ? c.rx : []
+          }));
+          await sb.from('cases').upsert(caseRows, { onConflict: 'id' });
+        }
+        // 4. Tools
+        if (state.tools.length) {
+          await sb.from('tools').upsert(state.tools, { onConflict: 'code' });
+        }
+      } catch (err) {
+        console.error('Supabase push error:', err);
+      }
+    }
+
+    // Ghi đè saveState để mỗi khi thao tác đều tự động lưu cả localStorage lẫn Supabase
+    const _origSaveState = saveState;
+    saveState = function() {
+      _origSaveState();
+      pushAllToSupabase();
+    };
+
     // --- ĐỒNG BỘ DỮ LIỆU TỪ SUPABASE VỀ STATE ---
     async function syncFromSupabase() {
       if (!sb) return;
