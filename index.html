@@ -608,6 +608,18 @@
           const { error } = await sb.from('tools').upsert(state.tools, { onConflict: 'code' });
           if (error) throw new Error('Bảng tools: ' + error.message);
         }
+        // 5. Users (Tài khoản & Phân quyền)
+        if (state.users.length) {
+          const userRows = state.users.map(u => ({
+            id: u.id,
+            name: u.name || u.id,
+            pw: u.pw,
+            role: u.role || 'USER',
+            allowed_tags: Array.isArray(u.allowedTags) ? u.allowedTags : ['DASH']
+          }));
+          const { error } = await sb.from('app_users').upsert(userRows, { onConflict: 'id' });
+          if (error) throw new Error('Bảng app_users: ' + error.message);
+        }
         setSyncBadge('☁️ Đã đồng bộ Supabase', 'bg-emerald-700 text-white');
       } catch (err) {
         console.error('Supabase push error:', err);
@@ -627,12 +639,22 @@
     async function syncFromSupabase() {
       if (!sb) return;
       try {
-        const [mRes, iRes, cRes, tRes] = await Promise.all([
+        const [mRes, iRes, cRes, tRes, uRes] = await Promise.all([
           sb.from('medicines').select('*'),
           sb.from('inventory').select('*'),
           sb.from('cases').select('*').order('created_at', { ascending: false }),
-          sb.from('tools').select('*')
+          sb.from('tools').select('*'),
+          sb.from('app_users').select('*')
         ]);
+        if (!uRes.error && uRes.data && uRes.data.length > 0) {
+          state.users = uRes.data.map(u => ({
+            id: u.id,
+            name: u.name,
+            pw: u.pw,
+            role: u.role,
+            allowedTags: Array.isArray(u.allowed_tags) ? u.allowed_tags : ['DASH']
+          }));
+        }
         if (!mRes.error && mRes.data) {
           state.medicines = mRes.data.map(m => ({
             code: m.code, name: m.name, active: m.active || '', usage: m.usage || '',
@@ -678,6 +700,7 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => syncFromSupabase())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, () => syncFromSupabase())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tools' }, () => syncFromSupabase())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_users' }, () => syncFromSupabase())
         .subscribe();
     }
 
