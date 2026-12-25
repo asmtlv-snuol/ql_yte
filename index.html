@@ -695,13 +695,25 @@
 
     function initSupabaseRealtime() {
       if (!sb) return;
-      sb.channel('yte-realtime-sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'medicines' }, () => syncFromSupabase())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => syncFromSupabase())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, () => syncFromSupabase())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'tools' }, () => syncFromSupabase())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_users' }, () => syncFromSupabase())
-        .subscribe();
+      // Tránh lỗi "WebSocket not available" khi chạy xem trước trong môi trường Canvas/sandbox
+      const isCanvasSandbox =
+        location.protocol === 'blob:' ||
+        location.hostname.endsWith('.scf.usercontent.goog');
+      if (isCanvasSandbox || typeof WebSocket === 'undefined') {
+        console.info('Supabase Realtime (WebSocket) bị tắt trong môi trường Canvas preview.');
+        return;
+      }
+      try {
+        sb.channel('yte-realtime-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'medicines' }, () => syncFromSupabase())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => syncFromSupabase())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, () => syncFromSupabase())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'tools' }, () => syncFromSupabase())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'app_users' }, () => syncFromSupabase())
+          .subscribe();
+      } catch (err) {
+        console.warn('Không thể khởi tạo Supabase Realtime:', err);
+      }
     }
 
     function showToast(msg, type = 'success') {
@@ -1498,6 +1510,18 @@
         dose: r.dose,
         usage: r.usage
       }));
+      // Kiểm tra tồn kho phụ: không cho xuất vượt quá số lượng đang có trong kho
+      const requestedByCode = {};
+      validRx.forEach(r => {
+        requestedByCode[r.code] = (requestedByCode[r.code] || 0) + (Number(r.qty) || 0);
+      });
+      for (const [code, totalQty] of Object.entries(requestedByCode)) {
+        const avail = getStock(unit, code);
+        if (totalQty > avail) {
+          showToast(`Kho ${unit} chỉ còn ${avail} cho mã ${code} (bạn đang kê ${totalQty})!`, 'error');
+          return;
+        }
+      }
       validRx.forEach(r => {
         const rec = ensureInvRecord(unit, r.code);
         rec.outQty = (Number(rec.outQty) || 0) + Number(r.qty);
@@ -1875,7 +1899,24 @@
     }
 
     function downloadImportTemplate() {
-      const ws = XLSX.utils.json_to_sheet([{ 'Số phiếu nhập kho': 'PN001', 'Mã thuốc': 'TH001', 'Số lượng nhập': 50, 'HSD (yyyy-mm-dd)': '2027-12-31' }]);
+      const sampleRows = state.medicines.length
+        ? state.medicines.map(m => ({
+            'Số phiếu nhập kho': '',
+            'Mã thuốc': m.code,
+            'Tên thuốc': m.name,
+            'ĐVT': m.unit || '',
+            'Số lượng nhập': '',
+            'HSD (yyyy-mm-dd)': m.expiry || ''
+          }))
+        : [{
+            'Số phiếu nhập kho': 'PN001',
+            'Mã thuốc': 'TH001',
+            'Tên thuốc': 'Paracetamol 500mg',
+            'ĐVT': 'Viên',
+            'Số lượng nhập': 50,
+            'HSD (yyyy-mm-dd)': '2027-12-31'
+          }];
+      const ws = XLSX.utils.json_to_sheet(sampleRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'NhapKho');
       XLSX.writeFile(wb, 'mau_nhap_kho_tong.xlsx');
@@ -1905,7 +1946,26 @@
     }
 
     function downloadTransferTemplate() {
-      const ws = XLSX.utils.json_to_sheet([{ 'Ngày chuyển': todayISO(), 'Mã thuốc': 'TH001', 'Đơn vị nhận': 'VP5', 'Số lượng chuyển': 10 }]);
+      const sampleRows = state.medicines.length
+        ? state.medicines.map(m => ({
+            'Ngày chuyển': todayISO(),
+            'Mã thuốc': m.code,
+            'Tên thuốc': m.name,
+            'ĐVT': m.unit || '',
+            'Tồn kho tổng': getStock('MAIN', m.code),
+            'Đơn vị nhận': '',
+            'Số lượng chuyển': ''
+          }))
+        : [{
+            'Ngày chuyển': todayISO(),
+            'Mã thuốc': 'TH001',
+            'Tên thuốc': 'Paracetamol 500mg',
+            'ĐVT': 'Viên',
+            'Tồn kho tổng': 100,
+            'Đơn vị nhận': 'VP5',
+            'Số lượng chuyển': 10
+          }];
+      const ws = XLSX.utils.json_to_sheet(sampleRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'DieuChuyen');
       XLSX.writeFile(wb, 'mau_dieu_chuyen_kho_phu.xlsx');
