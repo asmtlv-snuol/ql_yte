@@ -261,9 +261,15 @@
     // Thay 2 giá trị bên dưới bằng URL và ANON/PUBLISHABLE KEY trong Project Settings -> API Keys của Supabase
     const SUPABASE_URL = 'https://akiqljewjasmlqodqrxu.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_MsHKhAoGluByPZDC7QrLDw_QcJ24F6Z';
-    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+   const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+      },
+    })
+    : null;
 
     // --- I18N DICTIONARY (VI / KM) ---
     const I18N = {
@@ -673,26 +679,29 @@
 
     setInterval(runScheduledSync, AUTO_SYNC_INTERVAL_MS);
 
-    // --- ĐỒNG BỘ DỮ LIỆU TỪ SUPABASE VỀ STATE ---
-    async function syncFromSupabase() {
-      if (!sb) return;
-      try {
-        const [mRes, iRes, cRes, tRes, uRes] = await Promise.all([
-          sb.from('medicines').select('*'),
-          sb.from('inventory').select('*'),
-          sb.from('cases').select('*').order('created_at', { ascending: false }),
-          sb.from('tools').select('*'),
-          sb.from('app_users').select('*')
-        ]);
-        if (!uRes.error && uRes.data && uRes.data.length > 0) {
-          state.users = uRes.data.map(u => ({
-            id: u.id,
-            name: u.name,
-            pw: u.pw,
-            role: u.role,
-            allowedTags: Array.isArray(u.allowed_tags) ? u.allowed_tags : ['DASH']
-          }));
-        }
+ // --- ĐỒNG BỘ DỮ LIỆU TỪ SUPABASE VỀ STATE ---
+async function syncFromSupabase() {
+  if (!sb) return;
+  try {
+    // Chặn nếu chưa đăng nhập (không gọi API khi chưa có session)
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+
+    const [mRes, iRes, cRes, tRes, uRes] = await Promise.all([
+      sb.from('medicines').select('*'),
+      sb.from('inventory').select('*'),
+      sb.from('cases').select('*').order('created_at', { ascending: false }),
+      sb.from('tools').select('*'),
+      sb.from('profiles').select('*')
+    ]);
+    if (!uRes.error && uRes.data && uRes.data.length > 0) {
+      state.users = uRes.data.map(u => ({
+        id: u.username || u.id,
+        name: u.full_name || u.username,
+        role: u.role,
+        allowedTags: Array.isArray(u.allowed_tags) ? u.allowed_tags : ['DASH']
+      }));
+    }
         if (!mRes.error && mRes.data) {
           state.medicines = mRes.data.map(m => ({
             code: m.code, name: m.name, active: m.active || '', usage: m.usage || '',
@@ -741,17 +750,17 @@
         console.info('Supabase Realtime (WebSocket) bị tắt trong môi trường Canvas preview.');
         return;
       }
-      try {
-        sb.channel('yte-realtime-sync')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'medicines' }, () => syncFromSupabase())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => syncFromSupabase())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, () => syncFromSupabase())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'tools' }, () => syncFromSupabase())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'app_users' }, () => syncFromSupabase())
-          .subscribe();
-      } catch (err) {
-        console.warn('Không thể khởi tạo Supabase Realtime:', err);
-      }
+   try {
+    sb.channel('yte-realtime-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'medicines' }, () => syncFromSupabase())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => syncFromSupabase())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cases' }, () => syncFromSupabase())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tools' }, () => syncFromSupabase())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => syncFromSupabase())
+      .subscribe();
+  } catch (err) {
+    console.warn('Không thể khởi tạo Supabase Realtime:', err);
+  }
     }
 
     function showToast(msg, type = 'success') {
@@ -846,35 +855,73 @@
       }
 
       // Luôn tải danh sách tài khoản mới nhất từ Supabase trước khi đối chiếu
-      if (sb) {
-        try {
-          const { data, error } = await sb.from('app_users').select('*');
-          if (!error && data && data.length > 0) {
-            state.users = data.map(u => ({
-              id: u.id,
-              name: u.name,
-              pw: u.pw,
-              role: u.role,
-              allowedTags: Array.isArray(u.allowed_tags) ? u.allowed_tags : ['DASH']
-            }));
-            _origSaveState();
-          }
-        } catch (err) {
-          console.error('Lỗi tải app_users khi đăng nhập:', err);
-        }
-      }
+     const finishLoginBtn = () => {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = (typeof t === 'function') ? t('loginBtn') : 'Đăng nhập';
+    }
+  };
 
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = tr('loginBtn');
-      }
+  if (!sb) {
+    finishLoginBtn();
+    errEl.textContent = 'Chưa khởi tạo kết nối Supabase.';
+    errEl.classList.remove('hidden');
+    return;
+  }
 
-      const user = state.users.find(u => u.id === id && u.pw === pw);
-      if (!user) {
-        errEl.textContent = 'Sai ID hoặc mật khẩu.';
-        errEl.classList.remove('hidden');
-        return;
-      }
+  const email = id.includes('@') ? id.toLowerCase() : `${id.toLowerCase()}@snuol.local`;
+
+  try {
+    const { data: authData, error: authError } = await sb.auth.signInWithPassword({
+      email,
+      password: pw,
+    });
+
+    if (authError || !authData?.user) {
+      throw new Error('Sai ID hoặc mật khẩu.');
+    }
+
+    const { data: profile, error: profileError } = await sb
+      .from('profiles')
+      .select('*')
+      .eq('id', authData.user.id)
+      .single();
+
+    if (profileError || !profile) {
+      await sb.auth.signOut();
+      throw new Error('Tài khoản chưa được gán hồ sơ quyền trong profiles.');
+    }
+
+    const userObj = {
+      id: profile.username || id,
+      name: profile.full_name || profile.username || id,
+      role: profile.role || 'USER',
+      allowedTags: Array.isArray(profile.allowed_tags) ? profile.allowed_tags : ['DASH'],
+    };
+
+   state.currentUser = userObj;
+    currentUser = userObj;
+    if (errEl) errEl.classList.add('hidden');
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+    document.getElementById('hdr-user-badge').textContent = `${userObj.id} (${userObj.role})`;
+
+    const canManage = userObj.role === 'ADMIN' || userObj.role === 'MANAGER';
+    document.getElementById('btn-open-perm').classList.toggle('hidden', !canManage);
+    document.getElementById('btn-open-backup').classList.toggle('hidden', !canManage);
+
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderApp === 'function') renderApp();
+    if (typeof syncFromSupabase === 'function') await syncFromSupabase();
+  } catch (err) {
+    if (errEl) {
+      errEl.textContent = err.message || 'Sai ID hoặc mật khẩu.';
+      errEl.classList.remove('hidden');
+    }
+  } finally {
+    finishLoginBtn();
+  }
+
       errEl.classList.add('hidden');
       currentUser = user;
       document.getElementById('login-screen').classList.add('hidden');
