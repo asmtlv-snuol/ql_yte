@@ -963,13 +963,26 @@
       }
     }
 
-    function deleteUser(uid) {
+    async function deleteUser(uid) {
       if (!currentUser || currentUser.role !== 'ADMIN') return;
       if (uid === 'admin') return;
+
+      // Xóa trực tiếp trên bảng app_users của Supabase để không bị đồng bộ lại ID cũ
+      if (sb) {
+        try {
+          const { error } = await sb.from('app_users').delete().eq('id', uid);
+          if (error) throw new Error(error.message);
+        } catch (err) {
+          console.error('Lỗi xóa tài khoản trên Supabase:', err);
+          showToast('Lỗi xóa tài khoản trên Supabase: ' + err.message, 'error');
+          return;
+        }
+      }
+
       state.users = state.users.filter(u => u.id !== uid);
-      saveState();
+      _origSaveState();
       renderPermUsers();
-      showToast(`Đã xóa tài khoản ${uid}!`);
+      showToast(`Đã xóa vĩnh viễn tài khoản ${uid}!`);
     }
 
     // --- INVENTORY HELPERS ---
