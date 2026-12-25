@@ -25,59 +25,17 @@
     .thaco-login-bg {
       background: linear-gradient(135deg, #00381f 0%, #004d2a 50%, #006938 100%);
     }
-    async function deleteCase(id) {
-      if (sb) {
-        try {
-          const { error } = await sb.from('cases').delete().eq('id', id);
-          if (error) throw new Error(error.message);
-        } catch (err) {
-          console.error('Lỗi xóa phiếu khám trên Supabase:', err);
-          showToast('Lỗi xóa phiếu khám trên Supabase: ' + err.message, 'error');
-          return;
-        }
-      }
-      state.cases = state.cases.filter(c => c.id !== id);
-      _origSaveState();
-      renderActiveTab();
-      showToast('Đã xóa vĩnh viễn phiếu khám!');
+    .locked-field {
+      background-color: #e2e8f0 !important;
+      color: #64748b !important;
+      cursor: not-allowed !important;
     }
-    async function deleteMedicine(code) {
-      if (sb) {
-        try {
-          // Xóa tồn kho liên quan trước (nếu có ràng buộc khóa ngoại) rồi mới xóa thuốc
-          await sb.from('inventory').delete().eq('code', code);
-          const { error } = await sb.from('medicines').delete().eq('code', code);
-          if (error) throw new Error(error.message);
-        } catch (err) {
-          console.error('Lỗi xóa thuốc trên Supabase:', err);
-          showToast('Lỗi xóa thuốc trên Supabase: ' + err.message, 'error');
-          return;
-        }
-      }
-      state.medicines = state.medicines.filter(m => m.code !== code);
-      Object.keys(state.inventory || {}).forEach(whKey => {
-        if (state.inventory[whKey]) delete state.inventory[whKey][code];
-      });
-      _origSaveState();
-      refreshMedDatalist();
-      renderActiveTab();
-      showToast(`Đã xóa vĩnh viễn mã thuốc ${code}!`);
+    .flag-btn {
+      transition: all 0.2s ease;
     }
-    async function deleteTool(code) {
-      if (sb) {
-        try {
-          const { error } = await sb.from('tools').delete().eq('code', code);
-          if (error) throw new Error(error.message);
-        } catch (err) {
-          console.error('Lỗi xóa CCDC trên Supabase:', err);
-          showToast('Lỗi xóa CCDC trên Supabase: ' + err.message, 'error');
-          return;
-        }
-      }
-      state.tools = state.tools.filter(t => t.code !== code);
-      _origSaveState();
-      renderActiveTab();
-      showToast(`Đã xóa vĩnh viễn CCDC ${code}!`);
+    .flag-btn.inactive {
+      opacity: 0.42;
+      filter: grayscale(30%);
     }
     .flag-btn.active {
       opacity: 1;
@@ -172,7 +130,7 @@
             </button>
           </div>
           <span id="hdr-user-badge" class="text-xs font-semibold bg-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-700"></span>
-          <span id="hdr-sync-status" class="text-[11px] font-bold bg-slate-800/80 text-amber-300 px-2.5 py-1.5 rounded-xl border border-white/15">☁️ Đang kết nối...</span>
+          <button type="button" id="hdr-sync-status" onclick="manualSyncNow()" title="Bấm để đồng bộ lên Supabase ngay" class="text-[11px] font-bold bg-slate-800/80 text-amber-300 px-2.5 py-1.5 rounded-xl border border-white/15 hover:opacity-90 transition">☁️ Đã lưu máy (chờ 5 phút)</button>
           <button type="button" id="btn-open-backup" onclick="openBackupModal()" class="hidden text-xs font-bold bg-sky-700 hover:bg-sky-600 px-3 py-1.5 rounded-xl transition">💾 <span id="lbl-btn-backup">Sao lưu</span></button>
           <button type="button" id="btn-open-perm" onclick="openPermissionModal()" class="hidden text-xs font-bold bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-xl transition">⚙️ <span id="lbl-btn-perm">Phân quyền</span></button>
           <button type="button" onclick="handleLogout()" class="text-xs font-bold bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-xl transition" id="lbl-btn-logout">Đăng xuất</button>
@@ -682,12 +640,35 @@
       }
     }
 
-    // Ghi đè saveState để mỗi khi thao tác đều tự động lưu cả localStorage lẫn Supabase
+    // Ghi đè saveState để lưu tức thì trên máy (không giật), đánh dấu chờ đồng bộ mỗi 5 phút
+    let hasPendingSync = false;
+    let isSyncingNow = false;
+    const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000; // 5 phút / lần
+
     const _origSaveState = saveState;
     saveState = function() {
       _origSaveState();
-      pushAllToSupabase();
+      hasPendingSync = true;
+      setSyncBadge('☁️ Có thay đổi (chờ 5 phút)', 'bg-amber-600 text-white');
     };
+
+    async function manualSyncNow() {
+      if (!sb || isSyncingNow) return;
+      isSyncingNow = true;
+      try {
+        await pushAllToSupabase();
+        hasPendingSync = false;
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    async function runScheduledSync() {
+      if (!sb || !hasPendingSync || isSyncingNow) return;
+      await manualSyncNow();
+    }
+
+    setInterval(runScheduledSync, AUTO_SYNC_INTERVAL_MS);
 
     // --- ĐỒNG BỘ DỮ LIỆU TỪ SUPABASE VỀ STATE ---
     async function syncFromSupabase() {
@@ -1600,11 +1581,21 @@
       showToast('Đã lưu phiếu khám & cập nhật tồn kho!');
     }
 
-    function deleteCase(id) {
+    async function deleteCase(id) {
+      if (sb) {
+        try {
+          const { error } = await sb.from('cases').delete().eq('id', id);
+          if (error) throw new Error(error.message);
+        } catch (err) {
+          console.error('Lỗi xóa phiếu khám trên Supabase:', err);
+          showToast('Lỗi xóa phiếu khám trên Supabase: ' + err.message, 'error');
+          return;
+        }
+      }
       state.cases = state.cases.filter(c => c.id !== id);
-      saveState();
+      _origSaveState();
       renderActiveTab();
-      showToast('Đã xóa phiếu khám!');
+      showToast('Đã xóa vĩnh viễn phiếu khám!');
     }
 
     // --- WAREHOUSE TAB (7 SUB-TABS) ---
@@ -1789,12 +1780,27 @@
       `;
     }
 
-    function deleteMedicine(code) {
+    async function deleteMedicine(code) {
+      if (sb) {
+        try {
+          // Xóa tồn kho liên quan trước (nếu có ràng buộc khóa ngoại) rồi mới xóa thuốc
+          await sb.from('inventory').delete().eq('code', code);
+          const { error } = await sb.from('medicines').delete().eq('code', code);
+          if (error) throw new Error(error.message);
+        } catch (err) {
+          console.error('Lỗi xóa thuốc trên Supabase:', err);
+          showToast('Lỗi xóa thuốc trên Supabase: ' + err.message, 'error');
+          return;
+        }
+      }
       state.medicines = state.medicines.filter(m => m.code !== code);
-      saveState();
+      Object.keys(state.inventory || {}).forEach(whKey => {
+        if (state.inventory[whKey]) delete state.inventory[whKey][code];
+      });
+      _origSaveState();
       refreshMedDatalist();
       renderActiveTab();
-      showToast(`Đã xóa mã thuốc ${code}!`);
+      showToast(`Đã xóa vĩnh viễn mã thuốc ${code}!`);
     }
 
     function handleAddMedicine(e) {
@@ -2339,11 +2345,21 @@
       renderActiveTab();
     }
 
-    function deleteTool(code) {
+    async function deleteTool(code) {
+      if (sb) {
+        try {
+          const { error } = await sb.from('tools').delete().eq('code', code);
+          if (error) throw new Error(error.message);
+        } catch (err) {
+          console.error('Lỗi xóa CCDC trên Supabase:', err);
+          showToast('Lỗi xóa CCDC trên Supabase: ' + err.message, 'error');
+          return;
+        }
+      }
       state.tools = state.tools.filter(t => t.code !== code);
-      saveState();
+      _origSaveState();
       renderActiveTab();
-      showToast(`Đã xóa CCDC ${code}!`);
+      showToast(`Đã xóa vĩnh viễn CCDC ${code}!`);
     }
 
     function downloadToolsTemplate() {
@@ -2506,9 +2522,10 @@
     // INIT
     setLang(state.lang || 'vi');
     if (sb) {
-      // Tải dữ liệu mới nhất từ Supabase ngay khi mở trang, sau đó bật nghe Realtime
+      // Chỉ tải dữ liệu mới nhất từ Supabase khi mở trang (không đẩy ngược toàn bộ gây chậm)
       syncFromSupabase().then(() => {
-        pushAllToSupabase();
+        hasPendingSync = false;
+        setSyncBadge('☁️ Đã đồng bộ Supabase', 'bg-emerald-700 text-white');
         initSupabaseRealtime();
       });
     }
