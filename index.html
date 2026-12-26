@@ -499,11 +499,7 @@
     // --- DEFAULT STATE ---
     const defaultState = {
       lang: 'vi',
-      users: [
-        { id: 'admin', name: 'Quản lý Y tế (Admin)', pw: 'admin123', role: 'ADMIN', allowedTags: ['DASH', 'VP5', 'BP1', 'BP2', 'BP3', 'ERC', 'WH'] },
-        { id: 'user_vp5', name: 'Y tá VP5 & BP1', pw: '123456', role: 'USER', allowedTags: ['VP5', 'BP1'] },
-        { id: 'user_kho', name: 'Thủ kho thuốc', pw: '123456', role: 'USER', allowedTags: ['WH'] }
-      ],
+      users: [],
       medicines: [
         { code: 'TH001', name: 'Paracetamol 500mg', active: 'Paracetamol', usage: 'Giảm đau, hạ sốt', unit: 'Viên', minStock: 100, expiry: '2027-06-30' },
         { code: 'TH002', name: 'Amoxicillin 500mg', active: 'Amoxicillin', usage: 'Kháng sinh trị nhiễm khuẩn', unit: 'Viên', minStock: 50, expiry: '2027-01-20' },
@@ -840,28 +836,49 @@
       const errEl = document.getElementById('login-error');
       const btn = document.getElementById('btn-login-submit');
 
+      errEl.classList.add('hidden');
+      if (!sb) {
+        errEl.textContent = 'Chưa cấu hình kết nối Supabase.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
       if (btn) {
         btn.disabled = true;
         btn.textContent = 'Đang kiểm tra...';
       }
 
-      // Luôn tải danh sách tài khoản mới nhất từ Supabase trước khi đối chiếu
-      if (sb) {
-        try {
-          const { data, error } = await sb.from('app_users').select('*');
-          if (!error && data && data.length > 0) {
-            state.users = data.map(u => ({
-              id: u.id,
-              name: u.name,
-              pw: u.pw,
-              role: u.role,
-              allowedTags: Array.isArray(u.allowed_tags) ? u.allowed_tags : ['DASH']
-            }));
-            _origSaveState();
-          }
-        } catch (err) {
-          console.error('Lỗi tải app_users khi đăng nhập:', err);
+      // Chỉ xác thực trực tiếp với bảng app_users trên Supabase (không dùng tài khoản mặc định / localStorage)
+      let user = null;
+      try {
+        const { data, error } = await sb
+          .from('app_users')
+          .select('*')
+          .eq('id', id)
+          .eq('pw', pw)
+          .maybeSingle();
+
+        if (error) {
+          throw new Error(error.message);
         }
+        if (data) {
+          user = {
+            id: data.id,
+            name: data.name,
+            pw: data.pw,
+            role: data.role,
+            allowedTags: Array.isArray(data.allowed_tags) ? data.allowed_tags : ['DASH']
+          };
+        }
+      } catch (err) {
+        console.error('Lỗi đăng nhập Supabase:', err);
+        errEl.textContent = 'Không thể kết nối Supabase để kiểm tra tài khoản: ' + err.message;
+        errEl.classList.remove('hidden');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = tr('loginBtn');
+        }
+        return;
       }
 
       if (btn) {
@@ -869,7 +886,6 @@
         btn.textContent = tr('loginBtn');
       }
 
-      const user = state.users.find(u => u.id === id && u.pw === pw);
       if (!user) {
         errEl.textContent = 'Sai ID hoặc mật khẩu.';
         errEl.classList.remove('hidden');
